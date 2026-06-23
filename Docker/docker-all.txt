@@ -199,36 +199,49 @@ WORKDIR /usr/src/app
 
 #not dng the root dir we created a dir so safe
 
+ENV NODE_ENV production
+
+#stays as env var
 
 COPY package*.json ./
 
-RUN npm install 
+RUN npm ci --only=production 
+#--mount=type=cache , target=/ /
+#npm set cache / / && npm ci this way we can cache those depdencies to let knw npm we had these
+
 
 USER node
 
-COPY --chown=node:node ./src . 
+COPY --chown=node:node ./src .
+
 
 #more secure only valid users
 
-COPY ./src .
+EXPOSE 3000
+
 
 CMD ["node" , "index.js"]
 
 
+------------------------------
+
+make it work make it secure make it fast
+
+security build speed clarity
 
 
 
+---------------------------------
 
+syntax=docker/dockerfile1.5
 
+for newer version
 
+-----------------------
 
+container registry can be public or pvt
 
-
-
-
-
-
-
+docker hub is docker conatiner registry
 
 
 
