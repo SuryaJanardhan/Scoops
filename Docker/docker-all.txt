@@ -1,0 +1,247 @@
+Docker 
+------
+
+works on my machine blah..
+
+os specific changes all configs and envs 
+
+- container : lightweight standalone exe package of 
+software that includes everything needed to run an application 
+- artifact , class
+
+- OCI open container initiative 
+industry standards for a container 
+- run time, image. distribution specifications are standard
+and mandatory for all containers 
+
+-virtualization 
+py hardware
+os
+libraries
+app 1 app 2
+- both apps are sharing same libraries same os
+- dependency conflicts  
+- virutal machines
+phy hardware 
+hypervisor (os)
+
+vm1 vm2
+app1 app2
+- isolated each now best 
+- eliminates dependency conflicts
+- bettter efficiency
+
+-Containers
+py hardware
+os
+container run time
+
+cont 1 cont 2
+app 1  app 2
+libs	libs
+
+-vir vs cont - vir same copy of os kernal , container u share host os kernal within that isolation
+
+ex : docker podman 
+
+
+- vir + conatainers - 
+- mutliple vms and inside those many containers on cloud for industry it 
+to manage all those kubernatives 
+
+
+
+
+vm 1               vm 2
+con 1 con 2	 con 3 con 4
+app 1 app 2	 APP 3 APP 4
+libs  libs	 libs  libs 
+
+cont_run_time	  con run time
+o___________s	  os
+virutal hardware  v hardware
+
+hyper________________visor_____
+
+physical_____________hardware_____
+
+- docker desktop -abstraction inside it has 
+linux vm and has connected to some registry 
+using docker api
+-docker deamon is that linux vm server/host app that exposes
+docker api to docker cli and desktop
+
+- docker = docker cli
+- docker api isnide linux vm host = docker doemon
+- both combine docker engine
+
+
+
+docker installed
+------------------------------------
+
+docker run image_name 
+if image not in local it check hub then pulls then runs 
+
+
+
+
+
+-docker hub - docker hosted a git like for these images a registrey
+
+- data generated in run time stays inside the container(basically we tell docker
+to mount all volume isndie this path /home/pg/data/) so once its done its lost
+to overcome that we create outside container somewhere isndie the host machine
+/home/fs/data - this callled bing mount( takes time to do operations since its from container to outside of host machine)
+
+
+- Container filesystem as all REad only(RO) layers only the top layer R/W is present where we can do chagnes on the container layer
+
+
+- 1 image mutliple continers even if u run again it ll give diff container like ubuuntu running( this is only if we add the tag --rm 
+while running the container)
+
+--name --my-ubtun-cotnainer
+docker ps -a all containers even stopped 
+
+docker start container_name
+docekr attach container_name ( for shell inside the container)
+
+
+- vol mount : --mount source =  destination = 
+- type = bind sync fs to inside volume
+
+____________________________________________________
+
+Demo application
+----------------
+
+
+local run for now backends + db + frontend archie
+
+now we try to move towards dockerized containers of these services so tat they work onn  any machimnes 
+
+
+
+-------------
+
+container images 
+--------------
+
+docker file - recipe for ur app in layers 
+1 os
+2 lang run time
+3 app dependencies
+4 exe env
+5 run app
+
+
+docker file + build context(fs on local containing source code or some url)
+
+together we use docker build
+
+dockerignore - tells wt to execlude in build context
+
+each command is layer adding upon we can optimize 
+# comment use hash
+
+1- os so - 
+
+FROM ubuntu
+
+2 - node
+
+RUN apt update
+
+RUN apt install nodejs npm --y
+
+docker build .
+
+
+or 
+
+RUN apt update && apt install nodejs npm --y
+
+docker build .
+
+- reduces one layer
+
+3 - code of source and dependencies
+
+COPY ..
+
+
+RUN npm install 
+
+4 - exe run time app
+
+CMD [ "npm" , "run" , "dev" ]
+
+
+- docker build -t api-node
+
+docker image list 
+--
+--
+--
+-- api-node
+
+
+----------------------
+improvemeents and performaces now
+-----------------------------
+
+FROM node:19.6-alpine
+
+#mention the tag so that even if something latest changes ur safe 
+
+WORKDIR /usr/src/app
+
+#not dng the root dir we created a dir so safe
+
+
+COPY package*.json ./
+
+RUN npm install 
+
+USER node
+
+COPY --chown=node:node ./src . 
+
+#more secure only valid users
+
+COPY ./src .
+
+CMD ["node" , "index.js"]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
