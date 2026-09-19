@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+make_notebook.py
+make_masterclass_v2.py
+images/messi_gray_output.jpg
+images/messi_gray_saved.jpg

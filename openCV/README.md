@@ -1,0 +1,1 @@
+Lets study some opencv concepts break debug nd learn
