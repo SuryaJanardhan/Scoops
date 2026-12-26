@@ -4,6 +4,8 @@ import { cnGroups } from '../../../cn/src/content.mjs'
 import { dbmsGroups } from '../../../dbms/src/content.mjs'
 import { sqlGroups } from '../../../sql/src/content.mjs'
 import { dsaGroups } from '../../../dsa/src/content.mjs'
+import { dockerGroups } from '../../../docker/src/content.mjs'
+import { k8sGroups } from '../../../kubernetes/src/content.mjs'
 
 export const subjects = [
   { id: 'os', name: 'Operating Systems', summary: 'Processes, memory & the kernel', groups: [
@@ -15,6 +17,8 @@ export const subjects = [
   { id: 'dbms', name: 'Database Systems', summary: 'Indexes, transactions & recovery', groups: dbmsGroups },
   { id: 'sql', name: 'SQL', summary: 'Queries, joins & window functions', groups: sqlGroups },
   { id: 'dsa', name: 'Data Structures & Algorithms', summary: 'Graphs, trees & problem solving', groups: dsaGroups },
+  { id: 'docker', name: 'Docker', summary: 'Containers, images, volumes & compose', groups: dockerGroups },
+  { id: 'kubernetes', name: 'Kubernetes', summary: 'Pods, rollouts, services & scaling', groups: k8sGroups },
 ].map((subject) => ({
   ...subject,
   lessons: subject.groups.flatMap((group) => group.lessons.map((lesson) => ({

@@ -1,5 +1,5 @@
 import type { Group, Reading } from './course-data.mjs'
-export type SubjectId = 'os' | 'cn' | 'dbms' | 'sql' | 'dsa'
+export type SubjectId = 'os' | 'cn' | 'dbms' | 'sql' | 'dsa' | 'docker' | 'kubernetes'
 export interface Lesson extends Partial<Reading> {
   readonly id: string
   readonly title: string

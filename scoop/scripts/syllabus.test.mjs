@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { subjects } from '../packages/core/src/catalog.mjs'
 
 test('every planned topic, subtopic, and lesson slot exists in the live syllabus', async () => {
-  const masterPlan = await readFile(new URL('../MASTER_PLAN.md', import.meta.url), 'utf8')
+  const masterPlan = await readFile(new URL('../../MASTER_PLAN.md', import.meta.url), 'utf8')
   const outline = masterPlan.split(/^### Subject \d+:/m).slice(1)
   assert.equal(outline.length, subjects.length)
 

@@ -25,6 +25,8 @@
 .subject-dbms { --subject-tint: var(--ochre); }
 .subject-sql { --subject-tint: var(--mauve); }
 .subject-dsa { --subject-tint: var(--slate); }
+.subject-docker { --subject-tint: var(--accent-strong); }
+.subject-kubernetes { --subject-tint: var(--sage); }
 .subject + .subject { border-inline-start: 1px solid var(--line); }
 .subject > * { display: grid; grid-template-rows: auto minmax(2.4em, auto) 1fr auto; align-items: start; height: 100%; padding: 19px clamp(12px, 1.6vw, 23px) 13px; text-decoration: none; }
 .subject > a:hover, .subject > a:focus-visible { background: var(--sunken); }

@@ -214,3 +214,24 @@ Scoops/
 6. **Algorithmic Paradigms**
    - *Greedy & Backtracking:* Greedy Interval & Choice Patterns (`LeetCode: 56, 435, 55`) · Backtracking Decision Trees (`LeetCode: 78, 46, 51`)
    - *Dynamic Programming:* 1D DP — Memoization vs Tabulation (Fibonacci, House Robber, Coin Change, LIS) (`LeetCode: 70, 198, 322, 300`) · 2D DP — Knapsack, LCS, Edit Distance, Grid Paths (`LeetCode: 62, 1143, 72, 416`)
+
+---
+
+### Subject 6: Docker (`/docker`)
+1. **Containers & Images**
+   - *Core Concepts:* Containers vs Virtual Machines · Images, Layers & Copy-on-Write
+   - *Building Images:* Dockerfile & Build Cache · Multi-Stage Builds
+2. **Runtime & Storage**
+   - *Containers in Practice:* Container Lifecycle & Exit Codes · Volumes & Bind Mounts
+3. **Networking & Compose**
+   - *Multi-Container Apps:* Bridge, Host & User-Defined Networks · Docker Compose & Service Discovery
+
+---
+
+### Subject 7: Kubernetes (`/kubernetes`)
+1. **Cluster Foundations**
+   - *Architecture:* Control Plane & Worker Nodes · Pods, Labels & Selectors
+2. **Workloads & Rollouts**
+   - *Self-Healing Apps:* ReplicaSets & Deployments · Rolling Updates, Readiness & Liveness Probes
+3. **Networking & Configuration**
+   - *Traffic & Config:* Services (ClusterIP, NodePort, LoadBalancer) · Ingress & Path Routing · ConfigMaps & Secrets · Requests, Limits & Horizontal Autoscaling

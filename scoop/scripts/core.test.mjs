@@ -21,7 +21,7 @@ test('progress treats malformed storage and non-boolean completion as incomplete
 
 test('lesson routes cover each subject with unique slugs and preserve OS fragments', async () => {
   const { currentLesson, lessonHref, subjects } = await import('../packages/core/src/catalog.mjs')
-  assert.deepEqual(subjects.map(({ lessons }) => lessons.length), [39, 25, 24, 20, 27])
+  assert.deepEqual(subjects.map(({ lessons }) => lessons.length), [39, 25, 24, 20, 27, 8, 8])
   for (const subject of subjects) {
     const urls = new Set()
     for (const lesson of subject.lessons) {

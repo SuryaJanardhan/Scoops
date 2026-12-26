@@ -1,5 +1,7 @@
 node_modules/
 /dist/
+/scoop/dist/
+/scoop/*/dist/
 /portal/dist/
 /os/dist/
 /cn/dist/

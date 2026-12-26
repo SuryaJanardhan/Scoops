@@ -1,7 +1,7 @@
 import { createServer } from 'vite'
 import tailwind from '@tailwindcss/vite'
 
-const subjects = ['os', 'cn', 'dbms', 'sql', 'dsa']
+const subjects = ['os', 'cn', 'dbms', 'sql', 'dsa', 'docker', 'kubernetes']
 const servers = new Map()
 const portal = await createServer({
   root: 'portal', base: '/', cacheDir: '../node_modules/.vite-portal',

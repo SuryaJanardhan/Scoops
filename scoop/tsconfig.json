@@ -9,5 +9,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["packages/core/src", "portal/src", "os/src", "cn/src", "dbms/src", "sql/src", "dsa/src"]
+  "include": ["packages/core/src", "portal/src", "os/src", "cn/src", "dbms/src", "sql/src", "dsa/src", "docker/src", "kubernetes/src"]
 }
