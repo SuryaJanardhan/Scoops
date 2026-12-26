@@ -81,6 +81,25 @@ Scoops/
 
 ---
 
+## 3.5. Visual Motion Policy & Theme System
+
+### Intentional Motion Rule (*Motion When It Teaches, Static When It Clarifies*)
+- **Use Visual Motion** whenever the concept is **dynamic, time-based, or state-changing** (e.g., TCP 3-way handshake packet flight & ACKs, CPU scheduling queues, context switch register save/restore, page fault/TLB lookup, B+ Tree node split, Dijkstra relaxation, DP grid fill).
+- **Use Clean Static / Click-to-Inspect Visuals** whenever the concept is **structural or taxonomic** (e.g., TCP/IP vs OSI stack layers, PCB memory layout, RAID layout comparison, SQL `NULL` truth table, Big-O curves)—no gratuitous animations.
+
+### Theme & Color System (Dark Default + Crisp Light Mode)
+- **Dark Mode ("Obsidian Lab" — Default):**
+  - App Background: `#0B0F17` · Cards/Sidebar: `#111827` (`1px solid #1F2937`) · Visual Stage: `#0D1320`
+  - Primary Text: `#F3F4F6` · Secondary Text: `#9CA3AF`
+- **Light Mode ("Paper Studio"):**
+  - App Background: `#F8FAFC` · Cards/Sidebar: `#FFFFFF` (`1px solid #E2E8F0`) · Visual Stage: `#F1F5F9`
+  - Primary Text: `#0F172A` · Secondary Text: `#475569`
+- **Subtle Subject Accents:** OS `#6366F1` (Indigo) · CN `#0EA5E9` (Sky) · DBMS `#F59E0B` (Amber) · SQL `#10B981` (Emerald) · DSA `#8B5CF6` (Violet)
+- **Universal Semantic Diagram Colors:** Active/In-Flight `#38BDF8` · Success/Hit/ACK `#22C55E` · Waiting/Queue `#F59E0B` · Error/Miss/Deadlock/Drop `#EF4444`
+- **Typography:** `Inter` for UI & story prose · `JetBrains Mono` for code, SQL, memory addresses, & complexity.
+
+---
+
 ## 4. Complete Syllabus (Topic → Subtopic → Sub-subtopic)
 
 ### Subject 1: Operating Systems (`/os`)
@@ -170,23 +189,23 @@ Scoops/
 ---
 
 ### Subject 5: Data Structures & Algorithms (`/dsa`)
-*(Every subtopic includes tagged LeetCode practice problems.)*
+*(SDE & LeetCode-interview focused — all famous interview algorithms, no CP-only bloat; every subtopic tags relevant LeetCode problems.)*
 1. **Foundations**
    - *Complexity & Recursion:* Time & Space Complexity (Big-O) · Recursion & Call Stack (`LeetCode: 509, 50`)
 2. **Linear Data Structures**
-   - *Arrays & Techniques:* Arrays & Dynamic Arrays · Two Pointers & Sliding Window (`LeetCode: 167, 11, 3, 209`) · Prefix Sums & Kadane's Algorithm (`LeetCode: 560, 53`)
-   - *Linked Lists:* Singly & Doubly Linked Lists · Fast/Slow Pointers & Reversal (`LeetCode: 206, 141, 21`)
+   - *Arrays & Famous Array Algos:* Arrays & Dynamic Arrays · Two Pointers & Dutch National Flag (`LeetCode: 167, 75, 11`) · Sliding Window (`LeetCode: 3, 209`) · Prefix Sums & Kadane's Algorithm (`LeetCode: 560, 53`)
+   - *Linked Lists:* Singly & Doubly Linked Lists · Floyd's Cycle Detection & Reversal (`LeetCode: 206, 141, 21`)
    - *Stacks & Queues:* Stack, Queue & Deque · Monotonic Stack & Monotonic Queue (`LeetCode: 20, 739, 239`)
 3. **Hashing, Trees & Heaps**
    - *Hashing:* Hash Tables & Collision Handling · Frequency & Two-Sum Patterns (`LeetCode: 1, 49, 128`)
-   - *Trees:* Binary Trees & DFS/BFS Traversals (`LeetCode: 102, 104, 226`) · Binary Search Trees (BST) & AVL/RB Intuition (`LeetCode: 98, 235`)
-   - *Heaps & Tries:* Binary Heaps & Priority Queues (`LeetCode: 215, 347`) · Tries / Prefix Trees (`LeetCode: 208`)
+   - *Trees:* Binary Trees & DFS/BFS Traversals (`LeetCode: 102, 104, 226`) · Binary Search Trees (BST) & Balanced Intuition (`LeetCode: 98, 235, 230`)
+   - *Heaps & Tries:* Binary Heaps, Heapify & Top-K Patterns (`LeetCode: 215, 347, 295`) · Tries / Prefix Trees (`LeetCode: 208, 211`)
 4. **Graphs**
-   - *Traversals:* Graph Representations, BFS & DFS (`LeetCode: 200, 994`) · Cycle Detection & Topological Sort (`LeetCode: 207, 210`)
-   - *Shortest Paths & Connectivity:* Dijkstra & Bellman-Ford (`LeetCode: 743, 787`) · Union-Find (DSU) & MST (`LeetCode: 684, 1584`)
+   - *Traversals & Ordering:* Graph Representations, BFS & DFS (`LeetCode: 200, 994`) · Cycle Detection & Kahn's Topological Sort (`LeetCode: 207, 210`)
+   - *Shortest Paths & Connectivity:* Dijkstra & Bellman-Ford (`LeetCode: 743, 787`) · Union-Find (DSU) & MST (Kruskal / Prim) (`LeetCode: 684, 1584`)
 5. **Searching & Sorting**
-   - *Searching:* Binary Search & Search on Answer (`LeetCode: 704, 33, 875`)
-   - *Sorting:* Merge Sort & Quick Sort (`LeetCode: 912, 75`) · Counting & Radix Sort
+   - *Searching:* Binary Search & Binary Search on Answer (`LeetCode: 704, 33, 875`)
+   - *Sorting:* Merge Sort, Quick Sort & Quickselect (`LeetCode: 912, 215`) · Counting & Radix Sort
 6. **Algorithmic Paradigms**
-   - *Greedy & Backtracking:* Greedy Interval & Choice Patterns (`LeetCode: 56, 435`) · Backtracking Decision Trees (`LeetCode: 78, 46, 51`)
-   - *Dynamic Programming:* 1D DP (Memoization vs Tabulation) (`LeetCode: 70, 198, 322`) · 2D DP (Knapsack, LCS, Grid Paths) (`LeetCode: 62, 1143, 416`)
+   - *Greedy & Backtracking:* Greedy Interval & Choice Patterns (`LeetCode: 56, 435, 55`) · Backtracking Decision Trees (`LeetCode: 78, 46, 51`)
+   - *Dynamic Programming:* 1D DP — Memoization vs Tabulation (Fibonacci, House Robber, Coin Change, LIS) (`LeetCode: 70, 198, 322, 300`) · 2D DP — Knapsack, LCS, Edit Distance, Grid Paths (`LeetCode: 62, 1143, 72, 416`)
