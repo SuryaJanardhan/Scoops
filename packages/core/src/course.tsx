@@ -52,8 +52,8 @@ export function Reading({ lesson, override, controls, narrative, visual }: {
   const [intro, definition, mechanics, caveat] = paragraphs
   const flow = lessonFlow(lesson.id)
   return <>
-    <p className="lesson-intro">{narrative?.intro ?? intro}</p>
     <section className="lesson-basics"><h2>The Basic Idea</h2><p>{definition}</p></section>
+    <p className="lesson-intro">{narrative?.intro ?? intro}</p>
     {visual}
     {flow && <Flowchart {...flow} />}
     <section className="lesson-section"><h2>Walk Through the Example</h2><p>{narrative?.mechanics ?? mechanics}</p>
