@@ -8,7 +8,7 @@ export const cnGroups = readCourse(`
 ? Why can packet delay vary on a shared link? | Queues grow and drain with competing traffic | Propagation speed doubles each time | Every packet reserves a fixed channel | Statistical sharing produces changing queue lengths.
 ### circuit-packet-switching | Circuit Switching vs Packet Switching
 Two users send short bursts over a 10 Mb/s link. Compare reserved 5 Mb/s channels with a shared 10 Mb/s packet queue.
-A circuit reserves a path's resources for a session. A packet-switched network sends discrete units that share forwarding and transmission resources.
+A link is the connection that carries data between two devices. A 10 Mb/s link can carry 10 megabits in one second. Circuit switching reserves some of that carrying capacity for each conversation. Packet switching divides data into small pieces called packets and lets senders take turns using the same link.
 When A alone is active, a reserved channel limits it to 5 Mb/s in this example. With packet sharing it can use the entire link while B is idle. When both send at once, the router queues packets that cannot transmit immediately.
 Predictability depends on resource guarantees and traffic patterns. Packet-switched services can also use reservation or traffic management, while this example compares simple textbook cases.
 @ trace | One shared packet link alongside a reserved-channel model | Event | Offered Load | Reserved Channels | Shared Queue

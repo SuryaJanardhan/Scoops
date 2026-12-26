@@ -35,13 +35,13 @@ progress::-moz-progress-bar { background: var(--accent); }
 .lesson { width: 100%; max-width: calc(896px + 2 * var(--gutter)); margin: 0 auto; padding: clamp(25px, 4vw, 58px) var(--gutter) 80px; }
 .lesson-path { display: flex; gap: 9px; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
 .lesson-path span:last-child { color: var(--accent-strong); font-weight: 620; }
-.lesson h1 { color: var(--strong); font-size: clamp(37px, 5.1vw, 64px); font-weight: 660; line-height: 1.02; letter-spacing: -.073em; margin: 0; }
+.lesson h1 { color: var(--strong); font-size: clamp(37px, 5.1vw, 64px); font-weight: 660; line-height: 1.02; letter-spacing: var(--display-tracking, -.073em); margin: 0; }
 .lesson-intro { margin: 13px 0 21px; color: var(--muted); max-width: 65ch; }
 .reading-grid { display: grid; grid-template-columns: 1.22fr 1fr; gap: clamp(16px, 3vw, 34px); margin: 25px 0 20px; align-items: start; }
-.lesson h2 { color: var(--strong); font-size: clamp(22px, 3vw, 29px); letter-spacing: -.044em; line-height: 1.2; margin: 0 0 10px; }
+.lesson h2 { color: var(--strong); font-size: clamp(22px, 3vw, 29px); letter-spacing: var(--heading-tracking, -.044em); line-height: 1.2; margin: 0 0 10px; }
 .lesson p { max-width: 68ch; }
 .intuition p, .definition p { margin: 0; }
-.definition { background: var(--surface); border-left: 2px solid var(--accent); padding: 14px 17px 16px; }
+.definition { background: var(--note-bg); border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line)); border-left: 3px solid var(--accent); border-radius: 0 9px 9px 0; padding: 14px 17px 16px; }
 .definition h2 { font-size: 18px; }
 .lesson-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
 .complete-button { display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; min-height: 44px; }
@@ -53,7 +53,7 @@ table { border-collapse: collapse; width: 100%; text-align: start; }
 th, td { padding: 10px 12px; text-align: start; }
 thead { background: var(--sunken); }
 tbody tr { border-top: 1px solid var(--line); }
-.question { margin: 21px 0; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 9px; }
+.question { margin: 21px 0; min-width: 0; padding: 14px; background: var(--section-well); border: 1px solid var(--line); border-radius: 10px; }
 .question legend { font-weight: 650; padding-inline: 4px; }
 .question label { cursor: pointer; display: flex; gap: 9px; align-items: center; min-height: 44px; padding: 5px 8px; border-radius: 5px; }
 .question label:hover, .selected-answer { background: var(--sunken); }
@@ -76,8 +76,8 @@ tbody tr { border-top: 1px solid var(--line); }
 .lesson-section ol { max-width: 68ch; padding-inline-start: 25px; }
 .lesson-section li { padding-inline-start: 4px; margin-bottom: 9px; }
 .lesson-section code { color: var(--accent-strong); font-size: .9em; }
-.lesson-takeaway { margin: 22px 0; border-left: 2px solid var(--sage); padding: 13px 16px; background: var(--surface); }
-.lesson-takeaway h2 { font-size: 17px; margin: 0 0 4px; }
+.lesson-takeaway { margin: 22px 0; border: 1px solid color-mix(in srgb, var(--sage) 22%, var(--line)); border-left: 3px solid var(--sage); border-radius: 0 9px 9px 0; padding: 13px 16px; background: var(--takeaway-bg); }
+.lesson-takeaway h2 { font-size: 17px; margin: 0 0 4px; color: var(--sage); }
 .lesson-takeaway p { margin: 0; }
 .lesson-actions { margin-top: 25px; }
 .lesson-nav { display: flex; justify-content: space-between; flex-wrap: wrap; margin-top: 23px; gap: 8px; border-top: 1px solid var(--line); padding-top: 13px; }
@@ -117,7 +117,7 @@ tbody tr { border-top: 1px solid var(--line); }
 .topic-count { margin-inline-start: auto; margin-inline-end: 6px; font-size: 11px; font-weight: 500; color: var(--muted); }
 table caption { text-align: start; color: var(--muted); padding: 8px 12px; font-size: 12px; }
 
-.sql-exercise { margin: 16px 0; padding: 13px; border: 1px solid var(--line); border-radius: 9px; }
+.sql-exercise { margin: 16px 0; padding: 14px; background: var(--section-well); border: 1px solid var(--line); border-radius: 10px; }
 .sql-exercise > label { font-weight: 650; display: block; margin-bottom: 8px; }
 .sql-exercise textarea { font: 13px/1.6 'JetBrains Mono', monospace; width: 100%; min-height: 96px; resize: vertical; color: var(--strong); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 9px; }
 .sql-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
@@ -139,3 +139,20 @@ table caption { text-align: start; color: var(--muted); padding: 8px 12px; font-
 .demo-parameters { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-block: 14px; }
 .demo-parameters label { display: grid; font-size: 12px; gap: 3px; color: var(--muted); }
 .demo-parameters input { padding: 6px 8px; min-height: 42px; width: 100%; max-width: 180px; color: var(--strong); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+
+.topic-start { margin: 16px 0 22px; padding: 13px 16px; border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); border-inline-start: 3px solid var(--accent); border-radius: 0 9px 9px 0; background: var(--note-bg); }
+.topic-start h2 { font-size: 16px; margin: 0 0 3px; color: var(--accent-strong); }
+.topic-start p, .lesson-basics p { margin: 0; }
+.lesson-basics { margin: 0 0 22px; padding: 14px 16px; background: var(--basics-bg); border: 1px solid var(--basics-border); border-radius: 10px; }
+.lesson-basics h2 { font-size: 18px; margin: 0 0 6px; color: var(--ochre); }
+.flowchart { margin: 18px 0; border: 1px solid var(--line); padding: 13px; background: var(--section-well); border-radius: 10px; }
+.flowchart figcaption { margin-bottom: 9px; color: var(--strong); font-size: 14px; font-weight: 650; }
+.flowchart ol { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 19px; padding: 0; margin: 0; list-style: none; }
+.flowchart li { position: relative; display: grid; align-content: start; gap: 4px; min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); background: var(--bg); line-height: 1.42; overflow-wrap: anywhere; }
+.flowchart li strong { color: var(--strong); font-size: 13px; }
+.flowchart li span { color: var(--muted); font-size: 12px; }
+.flowchart li:not(:last-child)::after { content: ''; position: absolute; width: 8px; height: 8px; border-top: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); transform: rotate(45deg); right: -14px; top: calc(50% - 4px); }
+@media (max-width: 520px) {
+  .flowchart ol { grid-auto-flow: row; gap: 16px; }
+  .flowchart li:not(:last-child)::after { right: calc(50% - 4px); top: auto; bottom: -10px; transform: rotate(135deg); }
+}

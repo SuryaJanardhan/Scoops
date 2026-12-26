@@ -102,7 +102,7 @@ Gia has no department, while Operations has no employees. Which rows survive dep
 Outer joins keep unmatched rows from one or both inputs. They fill missing columns from the opposite side with NULL.
 LEFT employees to departments keeps Gia. RIGHT keeps Operations. FULL keeps both the unmatched employee and empty department. In all three cases matched pairs remain.
 A WHERE predicate on the nullable side can remove padded rows after the join. Put a condition in ON when it defines eligible matches while retaining unmatched preserved rows.
-@ table | Match employees to departments by ID | Join | Gia | Operations
+@ trace | Match employees to departments by ID | Join | Gia | Operations
 LEFT | Preserved | Excluded
 RIGHT | Excluded | Preserved
 FULL | Preserved | Preserved
@@ -127,7 +127,7 @@ Engineering returns Ada and Chi. The high-salary query also returns Ada and Chi.
 UNION combines compatible query results and removes duplicates. UNION ALL combines results with multiplicity preserved.
 The two inputs here contain the same two names. UNION yields two rows. UNION ALL yields four. For different two-column rows, equality is checked across the entire selected row.
 Project compatible columns in the same order. Use an outer ORDER BY for the compound result instead of relying on source ordering.
-@ table | Combine Engineer and high-salary lists | Operator | Result Multiset | Rows
+@ trace | Combine Engineer and high-salary lists | Operator | Result Multiset | Rows
 UNION | Ada, Chi | 2
 UNION ALL | Ada, Chi, Ada, Chi | 4
 ### intersect-except | INTERSECT & EXCEPT
@@ -224,7 +224,7 @@ Ben places orders of 120 and 80 in date order. Show the previous amount and curr
 LAG and LEAD access prior or subsequent rows within an ordered partition. Aggregate window functions can operate over a frame such as all preceding rows plus the current row.
 For Ben's first order, LAG is NULL and the cumulative total is 120. For the second, LAG is 120 and the total is 200. Use placed_on and id for a stable ordering.
 A default RANGE frame can include peers at the same order key. Spell out ROWS for a row-by-row running total, and choose a tie-breaker if exact sequence matters.
-@ table | Employee 2, ordered by date then ID | Order | Amount | LAG | LEAD | Running Total
+@ trace | Employee 2, ordered by date then ID | Order | Amount | LAG | LEAD | Running Total
 101 | 120 | NULL | 80 | 120
 103 | 80 | 120 | NULL | 200
 

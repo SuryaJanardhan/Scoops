@@ -3,7 +3,7 @@
 .hero-copy { align-self: center; min-width: 0; padding: clamp(25px, 4.5vw, 62px); padding-right: 18px; }
 .hero-subject { display: flex; align-items: center; gap: 10px; color: var(--accent-strong); font-size: 13px; font-weight: 650; margin: 0 0 18px; }
 .hero-subject span { width: 13px; height: 13px; border: 1px solid currentColor; transform: rotate(45deg); border-radius: 2px; }
-.hero-copy h1 { color: var(--strong); font-size: clamp(46px, 5.12vw, 79px); line-height: .99; letter-spacing: -.075em; max-width: 10ch; margin: 0; font-weight: 680; text-wrap: wrap; }
+.hero-copy h1 { color: var(--strong); font-size: clamp(46px, 5.12vw, 79px); line-height: .99; letter-spacing: var(--display-tracking, -.075em); max-width: 10ch; margin: 0; font-weight: 680; text-wrap: wrap; }
 .hero-copy > p:not(.hero-subject) { max-width: 36ch; color: var(--muted); margin: 23px 0 27px; font-size: 15px; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .primary-action, .text-action { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; font-weight: 650; text-decoration: none; }

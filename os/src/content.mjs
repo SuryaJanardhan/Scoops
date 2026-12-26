@@ -242,7 +242,7 @@ Two processes both use virtual address 1200. Each can see a different byte at th
 An address space is the set of addresses available in an execution context. Binding maps program references to locations at compile, load, or run time depending on the system.
 In a simple base-and-limit model, the hardware validates the offset against the limit and adds the process's base. Base 10,000 plus offset 1200 resolves to 11,200. A different base yields another physical byte for the same offset.
 Modern paging usually uses page tables instead of one contiguous base. The address-space boundary is still enforced by hardware configured by the OS.
-@ table | Base-and-limit example with limit 2,000 | Context | Virtual Offset | Outcome
+@ trace | Base-and-limit example with limit 2,000 | Context | Virtual Offset | Outcome
 A, base 10,000 | 1200 | physical 11,200
 B, base 20,000 | 1200 | physical 21,200
 A, base 10,000 | 2200 | invalid offset
@@ -413,7 +413,7 @@ A process reports PID 1 inside a container and PID 8123 on the host. Its memory 
 A container is an isolated execution environment sharing a host OS kernel. Linux namespaces scope what processes can see, while cgroups account for and control resources.
 A PID namespace defines a PID view. A mount namespace can expose a distinct filesystem layout. A cgroup can account for memory used by the processes and enforce a configured limit. Container runtimes combine these tools with filesystem and permissions policies.
 Namespace isolation and resource accounting solve different problems. Sharing a kernel is a major difference from a VM, and device access and permissions still depend on configuration.
-@ table | The same worker from two viewpoints | Property | Inside Container | Host
+@ trace | The same worker from two viewpoints | Property | Inside Container | Host
 PID | 1 | 8123
 Filesystem view | Container mount tree | Host mount tree
 Memory accounting | Assigned cgroup | Same cgroup recorded by host

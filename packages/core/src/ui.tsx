@@ -1,5 +1,6 @@
 import { ArrowUpRight, Box, Moon, Search, Sun, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { FontPicker } from './font-picker'
 import { lessonHref, subjects } from './catalog.mjs'
 
 export function Header({ subject, children }: { subject?: string; children?: ReactNode }) {
@@ -52,6 +53,7 @@ export function Header({ subject, children }: { subject?: string; children?: Rea
           {subject && <span className="header-subject">{subject}</span>}
         </div>
         <div className="header-tools">
+          <FontPicker />
           <button className="search-trigger" type="button" onClick={openSearch} ref={trigger} aria-label="Search lessons" aria-keyshortcuts="Control+K Meta+K">
             <Search size={17} aria-hidden="true" /><span>Search Lessons</span><kbd>Ctrl&nbsp;K</kbd>
           </button>

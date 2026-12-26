@@ -7,6 +7,7 @@
     "./catalog.mjs": "./src/catalog.mjs",
     "./course": "./src/course.tsx",
     "./lesson.css": "./src/lesson.css",
+    "./flowchart": "./src/flowchart.tsx",
     "./board": "./src/board.tsx",
     "./os-lessons.mjs": "./src/os-lessons.mjs",
     "./diagram": "./src/diagram.ts",

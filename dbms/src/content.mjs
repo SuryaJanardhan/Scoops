@@ -44,7 +44,7 @@ An order has multiple lines, and line number 1 can exist in every order. Each li
 Cardinality states how many instances can participate in a relationship. A weak entity can depend on a parent key plus a partial key for identification.
 Use OrderId as the parent key, and use (OrderId, LineNo) to identify OrderLine. A foreign key ensures each line refers to an existing order. Many-to-many relations normally use a separate junction table.
 Minimum participation and maximum cardinality differ. A unique constraint may enforce at most one child, while ensuring at least one child can need additional transaction-level design.
-@ table | Relational mapping for order 72 | Relation | Key | Example
+@ trace | Relational mapping for order 72 | Relation | Key | Example
 Order | OrderId | 72
 OrderLine | OrderId, LineNo | 72, 1
 OrderLine | OrderId, LineNo | 72, 2
@@ -108,7 +108,7 @@ A spreadsheet holds one cell for several courses plus repeated student names. Mo
 In a conventional relational design, 1NF uses one value per attribute position with no repeating column groups. 2NF adds that each non-prime attribute is fully dependent on every candidate key.
 Split the course list into enrollment rows keyed by Student and Course. If StudentName depends on Student alone, move it to Student. Keep Grade with the enrollment when it depends on the whole pair.
 Second normal form adds no partial-key restriction when every candidate key has one attribute. Higher forms still matter for indirect dependencies.
-@ table | Restructure a student-course sheet | Stage | Relation Shape | Remaining Issue
+@ trace | Restructure a student-course sheet | Stage | Relation Shape | Remaining Issue
 Spreadsheet | Student, list of courses | Repeating group
 1NF | Student, Course, StudentName, Grade | Name depends on only Student
 2NF | Student(Student, Name), Enrollment(Student, Course, Grade) | Partial dependency removed

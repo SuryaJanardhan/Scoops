@@ -5,6 +5,8 @@ import { currentLesson, lessonHref, subjects, type Lesson, type SubjectId } from
 import { countCompleted, progressKey, readProgress } from './progress.mjs'
 import type { Example, Question } from './course-data.mjs'
 import { Trace } from './trace-view'
+import { Flowchart } from './flowchart'
+import { lessonFlow, starts } from './learning-path'
 import './theme.css'
 import './lesson.css'
 
@@ -36,25 +38,28 @@ export function ExampleTable({ example }: { example: Example }) {
   </div>
 }
 
-export function Reading({ lesson, override, controls, narrative }: {
+export function Reading({ lesson, override, controls, narrative, visual }: {
   lesson: Lesson
   override?: Example
   controls?: ReactNode
+  visual?: ReactNode
   narrative?: { intro: string; mechanics: string }
 }) {
   const { paragraphs } = lesson
   const example = override ?? lesson.example
   if (!paragraphs || !example) return null
   const [intro, definition, mechanics, caveat] = paragraphs
+  const flow = lessonFlow(lesson.id)
   return <>
     <p className="lesson-intro">{narrative?.intro ?? intro}</p>
+    <section className="lesson-basics"><h2>The Basic Idea</h2><p>{definition}</p></section>
+    {visual}
+    {flow && <Flowchart {...flow} />}
     {controls}
     {example.mode === 'trace' && <Trace example={example} />}
-    <div className="reading-grid">
-      <section className="intuition"><h2>How It Works</h2><p>{narrative?.mechanics ?? mechanics}</p></section>
-      <section className="definition"><h2>Definition</h2><p>{definition}</p></section>
-    </div>
-    <section className="lesson-section"><h2>Worked Example</h2><ExampleTable example={example} /></section>
+    <section className="lesson-section"><h2>Walk Through the Example</h2><p>{narrative?.mechanics ?? mechanics}</p>
+      <ExampleTable example={example} />
+    </section>
     {lesson.sections?.map(({ title, text }) => <section className="lesson-section" key={title}><h2>{title}</h2><p>{text}</p></section>)}
     <aside className="lesson-takeaway"><h2>What to Watch For</h2><p>{caveat}</p></aside>
   </>
@@ -83,6 +88,7 @@ export function Course({ id, custom, practice }: {
   const endOfGroup = !currentGroup.lessons.some(({ id }) => id === next?.id)
   const customized = custom?.(current)
   const questions = customized?.questions ?? currentGroup.questions
+  const start = starts[`${id}/${current.id}`]
   const checked = progress[keyFor(current.id)] === true
 
   useEffect(() => {
@@ -179,6 +185,7 @@ export function Course({ id, custom, practice }: {
         <article key={current.id}>
           <div className="lesson-path"><span>{current.topic}</span><span aria-hidden="true">/</span><span>{current.group}</span></div>
           <h1 id={current.id}>{current.title}</h1>
+          {start && <aside className="topic-start"><h2>{start[0]}</h2><p>{start[1]}</p></aside>}
           {customized?.body ?? <Reading lesson={current} />}
           {endOfGroup && currentGroup.practice && practice?.(currentGroup.practice)}
           {endOfGroup && questions && <MasteryCheck questions={questions} />}

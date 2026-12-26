@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
 import type { Lesson } from '@scoops/core/catalog.mjs'
+import { NetworkModelsLesson, SwitchingLesson } from './network-visuals'
 
 function Handshake({ lesson }: { lesson: Lesson }) {
   const [first, setFirst] = useState('100')
@@ -29,6 +30,8 @@ function Handshake({ lesson }: { lesson: Lesson }) {
     }} />
 }
 
-createRoot(document.getElementById('root')!).render(<Course id="cn" custom={(lesson) =>
-  lesson.id === 'tcp-handshake' ? { body: <Handshake lesson={lesson} /> } : undefined
-} />)
+createRoot(document.getElementById('root')!).render(<Course id="cn" custom={(lesson) => {
+  if (lesson.id === 'osi-tcp-ip') return { body: <NetworkModelsLesson /> }
+  if (lesson.id === 'circuit-packet-switching') return { body: <SwitchingLesson lesson={lesson} /> }
+  if (lesson.id === 'tcp-handshake') return { body: <Handshake lesson={lesson} /> }
+}} />)
