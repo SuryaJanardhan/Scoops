@@ -5,7 +5,7 @@ export const osGroups = readCourse(`
 ## Process Internals
 ? What makes two launches of the same executable two processes? | Each has its own execution context and address space | Each must execute a different file | Both share one instruction pointer | A process is an executing instance, with its own state.
 ? What can make a running thread become blocked? | Waiting for a storage read | Using its entire time slice | Waking another thread | A blocked thread cannot proceed until an event occurs.
-? Why save registers on a context switch? | The old thread must resume with its prior execution state | Its executable must be recompiled | The OS must copy the whole address space | The register values and instruction pointer describe where execution left off.
+? Why save registers on a context switch? | The old thread must resume with its prior execution state | The kernel must flush the thread's heap allocations | The OS must copy the whole address space | The register values and instruction pointer describe where execution left off.
 ### process-memory-layout | Processes & Memory Layout
 Run the same editor twice. One window opens notes.txt and the other opens draft.txt. Each program instance needs independent execution state.
 A process combines an address space, OS-managed resources, and at least one thread of execution. Executable code, globals, heap allocations, and thread stacks occupy regions of its virtual address space.
@@ -91,7 +91,7 @@ B finishes | C | Idle | Empty
 ## Non-Preemptive & Preemptive Basics
 ? What measures arrival to first service? | Response time | Turnaround time | CPU burst length | Response is the wait before the first run.
 ? In FCFS, which job runs next? | The earliest queued job | The job with the shortest burst | The job with the highest PID | FCFS uses arrival order.
-? Why can SRTF preempt an active job where SJF cannot? | SRTF reevaluates remaining work at arrivals | SRTF replaces the CPU clock | SRTF schedules only blocked jobs | SRTF is the preemptive variant.
+? Why can SRTF preempt an active job where SJF cannot? | SRTF reevaluates remaining work when a new job arrives | SRTF always prefers the job with the longest total burst | SRTF only runs after the active job blocks for I/O | SRTF is the preemptive variant of shortest-job scheduling.
 ### scheduling-metrics | Scheduling Metrics
 A arrives at 0, first runs at 2, uses three CPU ticks, and finishes at 7 after one additional wait interval. Its experience has three different time measurements.
 Turnaround is finish minus arrival. Response is first run minus arrival. In a CPU-only example, waiting is total time ready on the queue, which equals turnaround minus CPU burst.
@@ -132,7 +132,7 @@ Three jobs arrive at time zero needing A=5, B=3, C=1 ticks. A two-tick quantum g
 Round Robin takes the head of the ready queue and runs it for at most one time quantum. An unfinished runnable job goes back to the tail.
 A runs 0–2, B 2–4, and C 4–5. A takes 5–7, B finishes 7–8, and A finishes 8–9. The arrival order breaks ties at time zero, and this calculation ignores switch overhead.
 A shorter quantum can improve response but raises the frequency of context switches. A quantum longer than every burst makes this workload behave like FCFS.
-@ trace | Quantum 2, initial queue A → B → C | Event | Interval | CPU | Ready Queue at Start
+@ trace | Quantum 2, initial queue A → B → C | Event | Interval | CPU | Ready Queue After Dispatch
 A first slice | 0–2 | A, 3 left after slice | B → C
 B first slice | 2–4 | B, 1 left after slice | C → A
 C finishes | 4–5 | C, done | A → B
@@ -225,7 +225,7 @@ An allocator can either enforce an acquisition rule ahead of time, check a propo
 Prevention removes a necessary deadlock condition. Avoidance grants requests only when the resulting state remains safe. Detection looks for already-stalled resource dependencies, then recovery frees some resources.
 Consider five identical units. A holds two and can need up to four. B holds one and can need up to three. With two available, A can finish, return its allocation, and leave enough for B. Granting one extra unit to B would still allow B to finish first.
 An unsafe state need not already be deadlocked. It means some allowed future demand pattern may prevent completion. Avoidance needs maximum demand information that many systems lack.
-! Banker’s Algorithm, With a Rejected Request | Grant a request tentatively and simulate completion using available resources plus allocations freed by finished jobs. With five units, let A hold two with maximum four, and B hold one with maximum four. Before the request, A needs two and can finish with the two free units. If B takes one more now, each job still needs two but only one is free. The grant is unsafe, so the allocator defers it.
+! Banker’s Algorithm, With a Rejected Request | Grant a request tentatively and simulate completion using available resources plus allocations freed by finished jobs. In a separate unsafe case (five units total), suppose A holds two with maximum four, and B holds one with maximum four instead of three. Before granting B a second unit, A needs two and can finish with the two free units. If B takes one more now, each job still needs two but only one is free. That grant is unsafe, so the allocator defers it.
 @ trace | Safe sequence with five total units | Event | Free | A Need | B Need
 Initial | 2 | 2 | 2
 Give A its remaining need | 0 | 0 | 2

@@ -55,9 +55,9 @@ export function Reading({ lesson, override, controls, narrative, visual }: {
     <section className="lesson-basics"><h2>The Basic Idea</h2><p>{definition}</p></section>
     {visual}
     {flow && <Flowchart {...flow} />}
-    {controls}
-    {example.mode === 'trace' && <Trace example={example} />}
     <section className="lesson-section"><h2>Walk Through the Example</h2><p>{narrative?.mechanics ?? mechanics}</p>
+      {controls}
+      {example.mode === 'trace' && <Trace example={example} />}
       <ExampleTable example={example} />
     </section>
     {lesson.sections?.map(({ title, text }) => <section className="lesson-section" key={title}><h2>{title}</h2><p>{text}</p></section>)}

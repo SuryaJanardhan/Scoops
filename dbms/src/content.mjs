@@ -3,9 +3,9 @@ import { readCourse } from '../../packages/core/src/course-data.mjs'
 export const dbmsGroups = readCourse(`
 # Foundations & Architecture
 ## Why DBMS
-? Which feature can prevent two checkouts from selling the last seat? | Transactional concurrency control with an enforced invariant | Pretty CSV formatting | Larger filenames | Concurrency control coordinates competing updates.
+? Which feature can prevent two checkouts from selling the last seat? | Transactional concurrency control with an enforced invariant | Storing each checkout in a separate CSV file | Increasing the disk buffer pool size | Concurrency control coordinates competing updates.
 ? Which schema describes disk structures? | Internal | External | User view | The internal level describes physical organization.
-? Why can adding an index demonstrate physical data independence? | Queries can retain their logical interface | It always changes column names | It replaces every transaction | Storage access can change beneath the same schema.
+? Why can adding an index demonstrate physical data independence? | Queries can retain their logical interface | Queries must be rewritten with explicit B-tree hints | Adding an index alters foreign-key constraints | Storage access can change beneath the same schema.
 ### files-vs-dbms | File Systems vs DBMS
 Two checkout processes read a text file saying one seat remains. A database can enforce the stock rule inside a transaction.
 A database management system stores structured data and provides querying, integrity, concurrency control, and recovery facilities. A plain file stores bytes whose structure and coordination depend on application code.

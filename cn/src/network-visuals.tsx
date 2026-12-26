@@ -110,16 +110,5 @@ function LinkPlans() {
 }
 
 export function SwitchingLesson({ lesson }: { lesson: Lesson }) {
-  return <Reading lesson={lesson} visual={<LinkPlans />} narrative={{
-    intro: 'Imagine two friends, A and B, sending files through the same network link. How much can each send when one is idle? What happens when both send at once?',
-    mechanics: 'Start with A offering 8 Mb/s and B idle. With reserved lanes, A can send 5 Mb/s because B’s 5 Mb/s belongs to B. The shared link can send all 8 Mb/s. Then B starts offering 4 Mb/s. Together they offer 12 Mb/s to a link that can send 10 Mb/s. During one second at those rates, 10 megabits leave and 2 megabits are added to the queue, assuming it has space. When the senders stop, that queue drains.',
-  }} override={{
-    mode: 'trace', caption: 'Compare a reserved lane with a shared link over three moments.',
-    columns: ['Event', 'Senders Offer', 'Reserved Lanes Deliver', 'Shared Link'],
-    rows: [
-      ['A Sends Alone', 'A 8 Mb/s, B idle', 'A 5 Mb/s', '8 Mb/s delivered'],
-      ['B Starts Sending', 'A 8 + B 4 Mb/s', 'A 5 + B 4 Mb/s', '10 Mb/s leaves; queue grows by 2 Mb/s'],
-      ['Both Stop Sending', '0 Mb/s', 'Both lanes idle', 'Queued data drains'],
-    ],
-  }} />
+  return <Reading lesson={lesson} visual={<LinkPlans />} />
 }

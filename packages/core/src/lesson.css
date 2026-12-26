@@ -123,7 +123,17 @@ table caption { text-align: start; color: var(--muted); padding: 8px 12px; font-
 .sql-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 .sql-exercise summary, .sql-schema summary { cursor: pointer; color: var(--accent-strong); min-height: 44px; display: flex; align-items: center; }
 .sql-exercise pre { overflow: auto; background: var(--surface); padding: 8px 10px; border-radius: 5px; }
-.sql-error { color: var(--accent-strong); }
+.sql-error { color: var(--accent-strong); font-weight: 600; }
+.sql-check-pass { display: inline-block; margin: 4px 0 8px; padding: 5px 10px; border-radius: 6px; font-size: 13px; font-weight: 620; color: var(--sage); background: var(--takeaway-bg); border: 1px solid var(--takeaway-border); }
+.sql-check-fail { display: inline-block; margin: 4px 0 8px; padding: 5px 10px; border-radius: 6px; font-size: 13px; font-weight: 620; color: var(--accent-strong); background: var(--note-bg); border: 1px solid var(--note-border); }
+.seed-grid { display: grid; gap: 10px; margin: 8px 0 14px; }
+.dsa-template .complexity-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0 14px; padding: 12px 14px; background: var(--basics-bg); border: 1px solid var(--basics-border); border-radius: 10px; }
+.dsa-template .complexity-bar > div { display: grid; gap: 2px; min-width: 0; }
+.dsa-template .complexity-bar .invariant-cell { grid-column: 1 / -1; border-top: 1px solid color-mix(in srgb, var(--basics-border) 60%, transparent); padding-top: 8px; margin-top: 2px; }
+.dsa-template .complexity-bar dt { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.dsa-template .complexity-bar dd { margin: 0; font-size: 13.5px; color: var(--strong); }
+.code-block { margin: 0; padding: 14px 16px; overflow-x: auto; background: var(--section-well); border: 1px solid var(--line); border-radius: 10px; font: 13px/1.6 'JetBrains Mono', monospace; color: var(--strong); }
+.code-block code { color: inherit; font-size: inherit; }
 .problem-links { list-style: none; margin: 0; padding: 0; }
 .problem-links li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .problem-links a { min-height: 36px; display: flex; align-items: center; }
@@ -151,6 +161,10 @@ table caption { text-align: start; color: var(--muted); padding: 8px 12px; font-
 .flowchart li { position: relative; display: grid; align-content: start; gap: 4px; min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); background: var(--bg); line-height: 1.42; overflow-wrap: anywhere; }
 .flowchart li strong { color: var(--strong); font-size: 13px; }
 .flowchart li span { color: var(--muted); font-size: 12px; }
+.flowchart li[data-kind="decision"] { background: var(--note-bg); border-color: var(--note-border); }
+.flowchart li[data-kind="loop"] { background: var(--takeaway-bg); border-color: var(--takeaway-border); }
+.flowchart .flow-badge { display: inline-block; width: fit-content; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent-strong); margin-bottom: 1px; }
+.flowchart li[data-kind="loop"] .flow-badge { color: var(--sage); }
 .flowchart li:not(:last-child)::after { content: ''; position: absolute; width: 8px; height: 8px; border-top: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); transform: rotate(45deg); right: -14px; top: calc(50% - 4px); }
 @media (max-width: 520px) {
   .flowchart ol { grid-auto-flow: row; gap: 16px; }

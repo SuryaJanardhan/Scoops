@@ -5,7 +5,7 @@ export const sqlGroups = readCourse(`
 ## Language & Structure
 ? Which family includes CREATE TABLE? | DDL | DML | TCL | CREATE changes the schema.
 ? Which clause ordinarily filters grouped results? | HAVING | FROM | WHERE | HAVING can test an aggregate.
-? Why is WHERE the wrong place for COUNT(*) > 1 over each department? | WHERE filters individual input rows before aggregation | WHERE runs after WHERE in a loop | COUNT cannot appear in any SQL clause | The group count is produced after input filtering.
+? Why is WHERE the wrong place for COUNT(*) > 1 over each department? | WHERE filters individual input rows before aggregation | WHERE only accepts string equality predicates | GROUP BY discards every row accepted by WHERE | The group count is produced after input filtering.
 + Create a temporary staff table, insert Ada, and display the row. | CREATE TEMP TABLE staff (name TEXT); | CREATE TEMP TABLE staff (name TEXT); INSERT INTO staff VALUES ('Ada'); SELECT name FROM staff;
 + Keep support salaries above 70000, then count how many rows remain. | SELECT COUNT(*) FROM employees; | SELECT COUNT(*) AS n FROM employees WHERE department_id=30 AND salary>70000;
 ### ddl-dml-dcl-tcl | DDL, DML, DCL & TCL
@@ -28,7 +28,7 @@ FROM orders | 6 order rows | All initial orders
 WHERE amount > 100 | 4 order rows | 101, 102, 104, 106
 GROUP BY employee_id | 3 employee groups | 2:1, 3:2, 4:1
 HAVING COUNT(*) > 1 | 1 group | 3:2
-SELECT employee_id, COUNT(*) | 1 projected row | employee_id=3, count=2
+SELECT employee_id, COUNT(*) AS count | 1 projected row | employee_id=3, count=2
 ORDER BY count DESC | 1 ordered row | 3:2
 
 # Querying & Filtering
@@ -230,7 +230,7 @@ A default RANGE frame can include peers at the same order key. Spell out ROWS fo
 
 # Performance & Real-World SQL
 ## Optimization & Objects
-? What can EXPLAIN help identify? | Whether a query uses an index or a scan | A secret password for the database | The order rows were typed in source control | It shows the planned access operations.
+? What can EXPLAIN help identify? | Whether a query uses an index or a scan | The exact row values stored in a table | Whether a foreign key is declared UNIQUE | It shows the planned access operations.
 ? What does a regular view usually store? | A query definition | An independent copy of every result row | A lock on every base table forever | A standard view is evaluated through its underlying query.
 ? Why should a trigger's behavior be tested inside transactions? | Its changes are part of the statement's transactional effects | Trigger changes always commit independently | It disables constraints globally | Side effects must obey commit and rollback behavior.
 + Create an index on orders(employee_id), then inspect the matching query plan. | EXPLAIN QUERY PLAN SELECT * FROM orders WHERE employee_id=3; | CREATE INDEX idx_orders_employee ON orders(employee_id); EXPLAIN QUERY PLAN SELECT * FROM orders WHERE employee_id=3;

@@ -109,7 +109,7 @@ Redirect C.next | C → B → A | Empty
 ## Stacks & Queues
 ? What element leaves a stack first? | The most recently pushed item | The earliest pushed item | The smallest item | A stack is LIFO.
 ? What does a deque support? | Insert and remove at both ends | Removal only from the middle | Automatic sorting of every value | A deque has two accessible ends.
-? Why can a sliding-window maximum remove a smaller older candidate? | The newer larger candidate dominates it and expires later | The oldest value is always the maximum | Window indices never change | The smaller candidate cannot win while both are present.
+? Why can a sliding-window maximum remove a smaller older candidate? | The newer larger candidate dominates it and expires later | Removing it keeps the deque strictly sorted ascending | Only the most recently added item can ever be maximum | The smaller candidate cannot win while both are present.
 + Valid Parentheses | Easy | valid-parentheses
 + Daily Temperatures | Medium | daily-temperatures
 + Sliding Window Maximum | Hard | sliding-window-maximum
@@ -299,7 +299,7 @@ Mid 3 | [3,4) | 7 | [3,3)
 ## Sorting
 ? What distinguishes stable sorting? | Equal keys retain prior relative order | It always uses constant memory | It never compares keys | Stability matters when another attribute establishes prior order.
 ? Which partition algorithm finds a kth element without sorting both halves? | Quickselect | Merge sort | Counting sort of the whole range | Quickselect follows the relevant partition only.
-? Why must each pass of LSD radix sort be stable? | Earlier processing of less significant digits must be preserved on ties | Stability avoids reading digits | It prevents all numeric overflow | Later passes build on the earlier order.
+? Why must each pass of LSD radix sort be stable? | Earlier processing of less significant digits must be preserved on ties | Unstable sorting would lose the maximum digit length | Stability reduces time complexity from O(nd) to O(n) | Later passes build on the earlier order when current digits match.
 + Sort an Array | Medium | sort-an-array
 + Kth Largest Element in an Array | Medium | kth-largest-element-in-an-array
 ### compare-sort-select | Merge Sort, Quick Sort & Quickselect

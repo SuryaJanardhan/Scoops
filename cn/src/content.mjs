@@ -3,18 +3,18 @@ import { readCourse } from '../../packages/core/src/course-data.mjs'
 export const cnGroups = readCourse(`
 # Network Foundations
 ## Core Concepts
-? Which design reserves capacity for a session? | Circuit switching | Connectionless packet forwarding | DNS caching | A circuit dedicates capacity for its lifetime.
+? Which design reserves capacity for a session? | Circuit switching | Connectionless packet forwarding | Best-effort statistical multiplexing | A circuit dedicates capacity for its lifetime.
 ? Where do end hosts normally enter the network? | The edge | The transit core | The application queue | Access networks connect end systems to the rest of the network.
 ? Why can packet delay vary on a shared link? | Queues grow and drain with competing traffic | Propagation speed doubles each time | Every packet reserves a fixed channel | Statistical sharing produces changing queue lengths.
 ### circuit-packet-switching | Circuit Switching vs Packet Switching
-Two users send short bursts over a 10 Mb/s link. Compare reserved 5 Mb/s channels with a shared 10 Mb/s packet queue.
+Imagine two friends, A and B, sending files through the same 10 Mb/s network link. How much can each send when one is idle? What happens when both send at once?
 A link is the connection that carries data between two devices. A 10 Mb/s link can carry 10 megabits in one second. Circuit switching reserves some of that carrying capacity for each conversation. Packet switching divides data into small pieces called packets and lets senders take turns using the same link.
-When A alone is active, a reserved channel limits it to 5 Mb/s in this example. With packet sharing it can use the entire link while B is idle. When both send at once, the router queues packets that cannot transmit immediately.
+Start with A offering 8 Mb/s and B idle. With reserved lanes, A can send 5 Mb/s because B’s 5 Mb/s belongs to B. The shared link can send all 8 Mb/s. Then B starts offering 4 Mb/s. Together they offer 12 Mb/s to a link that can send 10 Mb/s. During one second at those rates, 10 megabits leave and 2 megabits are added to the queue, assuming it has space. When the senders stop, that queue drains.
 Predictability depends on resource guarantees and traffic patterns. Packet-switched services can also use reservation or traffic management, while this example compares simple textbook cases.
-@ trace | One shared packet link alongside a reserved-channel model | Event | Offered Load | Reserved Channels | Shared Queue
-A sends alone | A 8 Mb/s | A gets 5 Mb/s | A gets 8 Mb/s
-B starts sending | A 8, B 4 Mb/s | A 5, B 4 Mb/s | 12 offered, 10 served
-Bursts end | A 0, B 0 Mb/s | Both channels idle | Backlog drains
+@ trace | Compare a reserved lane with a shared link over three moments. | Event | Senders Offer | Reserved Lanes Deliver | Shared Link
+A Sends Alone | A 8 Mb/s, B idle | A 5 Mb/s | 8 Mb/s delivered
+B Starts Sending | A 8 + B 4 Mb/s | A 5 + B 4 Mb/s | 10 Mb/s leaves; queue grows by 2 Mb/s
+Both Stop Sending | 0 Mb/s | Both lanes idle | Queued data drains
 ### topologies-edge-core | Network Topologies, Edge & Core
 Three computers use one access switch and one router. A router link then carries their traffic into a provider network.
 Topology describes how nodes and links connect. The edge includes end hosts and access, while the core forwards traffic among network regions.
@@ -28,7 +28,7 @@ Routed mesh | One transit link | Routing may use another path
 ## Layered Models & Metrics
 ? Which layer routes IP packets across networks? | Network | Application | Physical | IP is responsible for network-layer addressing and forwarding.
 ? What does a router normally do to the link-layer envelope? | Removes it and builds the next hop's envelope | Keeps the original Ethernet header forever | Makes it part of the application payload | Link framing is hop-local.
-? What limits steady throughput on a path with links of 20 and 5 Mb/s? | The 5 Mb/s link, ignoring other bottlenecks | Their 25 Mb/s sum | The latest link to be installed | The slowest required link bounds the path.
+? What limits steady throughput on a path with links of 20 and 5 Mb/s? | The 5 Mb/s link, ignoring other bottlenecks | Their 25 Mb/s sum | Their 12.5 Mb/s average | The slowest required link bounds the path.
 ### osi-tcp-ip | OSI & TCP/IP Models
 Sending an HTTPS request involves application messages, transport behavior, IP forwarding, and hardware signaling.
 OSI names seven conceptual layers. The Internet model commonly groups responsibilities into application, transport, Internet, and link layers, with some teaching models splitting physical out separately.
@@ -152,7 +152,7 @@ Reply to 51001 | — | Existing mapping | 10.0.0.2:40000
 
 ## Routing
 ? What does a link-state router compute from its topology view? | Shortest paths according to link metrics | TCP receive windows | Ethernet parity bits | It runs a shortest-path procedure such as Dijkstra.
-? What is exchanged in basic distance-vector routing? | Estimates of destination costs | The full source code of every router | Web certificates | Neighbors advertise what they believe destinations cost.
+? What is exchanged in basic distance-vector routing? | Estimates of destination costs | Flooded link-state advertisements for every edge | Only local interface MAC addresses | Neighbors advertise what they believe destinations cost.
 ? Why might BGP choose a longer AS path? | Local routing policy can have higher priority | It is required to maximize path length | Routers know every inter-AS link cost | BGP route decisions are policy-driven.
 ### link-state-routing | Link-State Routing & Dijkstra
 A router sees A–B cost 1, A–C cost 5, and B–C cost 2. It can reach C more cheaply through B.
@@ -245,7 +245,7 @@ Loss inferred from duplicate ACKs | Reduced | Retransmit missing segment
 ## Web & Naming
 ? Who usually follows DNS referrals for a stub resolver? | Its recursive resolver | The Ethernet switch | The HTTP origin | The recursive resolver performs the lookup work.
 ? Which protocol multiplexes HTTP streams over QUIC? | HTTP/3 | HTTP/1.0 | HTTP/1.1 | HTTP/3 is mapped to QUIC.
-? Why can loss stall independent HTTP/2 streams on one connection? | TCP delivers the connection's bytes in order | HTTP/2 gives every stream a separate Ethernet wire | DNS forces a page reload | A gap in the TCP stream can delay bytes for other streams.
+? Why can loss stall independent HTTP/2 streams on one connection? | TCP delivers the connection's bytes in order | HTTP/2 disables multiplexing when TLS is enabled | Browsers close the socket on every single packet drop | A gap in the TCP stream delays bytes for other streams until retransmitted.
 ### dns-resolution | Recursive & Iterative DNS
 A browser asks for www.example.test. A recursive resolver can answer from cache or follow referrals toward an authoritative answer.
 DNS maps hierarchical names to records. A recursive request asks a resolver to obtain an answer, while iterative queries can return referrals to other servers.
