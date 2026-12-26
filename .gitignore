@@ -1,0 +1,12 @@
+node_modules/
+/dist/
+/portal/dist/
+/os/dist/
+/cn/dist/
+/dbms/dist/
+/sql/dist/
+/dsa/dist/
+/.env
+/.env.*
+/.wrangler/
+/.cloudflare/

@@ -1,0 +1,57 @@
+name: Deploy Scoops to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scoops-cloudflare-pages-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check syllabus, TypeScript, and tests
+        run: npm run check
+
+      - name: Build all subject pages
+        run: npm run build
+
+      - name: Deploy the production build
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_HIDE_BANNER: 'true'
+        run: |
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Configure the Cloudflare account variable and Pages deployment secret in GitHub Actions."
+            exit 1
+          fi
+          npm exec --yes --package=wrangler@4.177.0 -- wrangler pages deploy dist --project-name cloves --branch main --commit-hash "$GITHUB_SHA"
+
+      - name: Verify the live site
+        run: |
+          curl --fail --silent --show-error --retry 6 --retry-all-errors --max-time 15 https://cloves.pages.dev/ > "$RUNNER_TEMP/scoops-home.html"
+          grep -Fq '<title>Scoops' "$RUNNER_TEMP/scoops-home.html"

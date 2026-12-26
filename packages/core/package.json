@@ -1,0 +1,17 @@
+{
+  "name": "@scoops/core",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./course-data.mjs": "./src/course-data.mjs",
+    "./catalog.mjs": "./src/catalog.mjs",
+    "./course": "./src/course.tsx",
+    "./lesson.css": "./src/lesson.css",
+    "./board": "./src/board.tsx",
+    "./os-lessons.mjs": "./src/os-lessons.mjs",
+    "./diagram": "./src/diagram.ts",
+    "./progress.mjs": "./src/progress.mjs",
+    "./theme.css": "./src/theme.css",
+    "./ui": "./src/ui.tsx"
+  }
+}
