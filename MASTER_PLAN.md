@@ -53,16 +53,18 @@ Scoops/
 
 ## 3. UI/UX & Interactive Features
 
-### Desktop (3-Zone Synchronized Workbench)
-- **Top Bar:** Hub link (`/`), Subject Switcher pills (`OS`, `CN`, `DBMS`, `SQL`, `DSA`), Progress Pill, Theme Toggle, and compact Search trigger (`Ctrl+K`) positioned on the **right** (or inside the left sidebar).
-- **Left Collapsible Index Sidebar:** Hierarchical **Topic → Subtopic → Sub-subtopic** tree with **tri-state checkboxes** (Unchecked / Partial `2/4` / Auto-checked when all children complete).
-- **Split Main Stage:**
-  - **Visual Stage (60%):** Interactive 2D SVG/Canvas or 3D Isometric scene with `Play/Pause (Space)`, `Prev (←)`, `Next (→)`, `Replay (R)`, Speed (`0.5x`, `1x`, `2x`), and interactive controls.
-  - **Synchronized Story & Theory Rail (40%):** Step indicator (`Step 2 of 6`), **Story Intuition**, **Formal Technical Definition**, and proper **UI Tables** / code snippets.
-
-### Mobile
-- Sticky compact header + slide-over **Index Drawer** (with full checkbox tree).
-- Stacked layout: Visual Stage pinned cleanly at top with thumb-friendly controls + scrollable Story/Theory cards below.
+### Desktop & Mobile Layout (Spacious 2-Zone Editorial Workbench)
+- **Top Header (56px, Non-Colliding):**
+  - Left: Mobile sidebar toggle (`☰`) + Subject isometric cube mark + Subject title (e.g., `Computer Networks`). **No top subject-switcher pills** (`OS / CN / DBMS / SQL / DSA`) — users switch subjects via URL path (`/os`, `/cn`, `/dbms`, `/sql`, `/dsa`) or the `/` root hub.
+  - Right: Compact Search trigger (`Ctrl+K`) + Light/Dark theme toggle. Never center-top.
+- **Left Collapsible Index Sidebar (`264px` on desktop, slide-over drawer on mobile):**
+  - Hierarchical **Topic → Subtopic → Sub-subtopic** tree with **tri-state checkboxes** (Unchecked / Partial `2/3` / Auto-checked when all children complete) + pinned `Progress` bar at bottom.
+- **Main Spacious Editorial Canvas (`max-w-4xl` centered, generous padding):**
+  1. **Lesson Header:** Topic/Subtopic breadcrumb, crisp title, 1-line summary.
+  2. **Full-Width 3D Isometric Visual Stage:** Clean open canvas with crisp **HTML state HUD bar** above it (never blurry canvas `fillText`).
+  3. **Balanced 2-Column Reading Grid:** Left = **Story Intuition** (`15px`, `1.7` line-height); Right = **Formal Technical Definition** + concise key takeaways.
+  4. **Proper UI Tables:** Always rendered as clean HTML tables with generous cell padding.
+  5. **Subtopic Mastery Check + Subject-Specific Add-Ons** cleanly below.
 
 ### Required Interactive Add-Ons
 1. **Fixed 3-MCQ Mastery Check (End of Every Subtopic):**
@@ -81,22 +83,25 @@ Scoops/
 
 ---
 
-## 3.5. Visual Motion Policy & Theme System
+## 3.5. Visual Motion Policy & Approved Theme System
 
-### Intentional Motion Rule (*Motion When It Teaches, Static When It Clarifies*)
-- **Use Visual Motion** whenever the concept is **dynamic, time-based, or state-changing** (e.g., TCP 3-way handshake packet flight & ACKs, CPU scheduling queues, context switch register save/restore, page fault/TLB lookup, B+ Tree node split, Dijkstra relaxation, DP grid fill).
-- **Use Clean Static / Click-to-Inspect Visuals** whenever the concept is **structural or taxonomic** (e.g., TCP/IP vs OSI stack layers, PCB memory layout, RAID layout comparison, SQL `NULL` truth table, Big-O curves)—no gratuitous animations.
+### Intentional Motion & 3D Rule (*Infinite Loop When Dynamic, Static When Structural*)
+- **True 3D Isometric Visuals:** Dynamic concepts use **real 3D isometric scenes** (Three.js / `@react-three/fiber` or depth-sorted 3D isometric engine) inspired by `https://os-visualized.com/#/what-is-an-os/1`.
+- **Infinite Continuous Looping (No `Prev / Next` or `1 / 4` Counters):** Dynamic animations (e.g., TCP 3-way handshake packet flight, CPU scheduling queues, context switch, TLB/page fault, B+ Tree splits, Dijkstra) run as **smooth, continuous, infinitely looping timed animations** (click stage to pause/resume).
+- **Clean Static Visuals:** Structural/taxonomic concepts (e.g., TCP/IP vs OSI stack layers, PCB memory layout, RAID comparison, SQL `NULL` truth table) stay clean and static (click-to-inspect).
 
-### Theme & Color System (Dark Default + Crisp Light Mode)
-- **Dark Mode ("Obsidian Lab" — Default):**
-  - App Background: `#0B0F17` · Cards/Sidebar: `#111827` (`1px solid #1F2937`) · Visual Stage: `#0D1320`
-  - Primary Text: `#F3F4F6` · Secondary Text: `#9CA3AF`
-- **Light Mode ("Paper Studio"):**
-  - App Background: `#F8FAFC` · Cards/Sidebar: `#FFFFFF` (`1px solid #E2E8F0`) · Visual Stage: `#F1F5F9`
-  - Primary Text: `#0F172A` · Secondary Text: `#475569`
-- **Subtle Subject Accents:** OS `#6366F1` (Indigo) · CN `#0EA5E9` (Sky) · DBMS `#F59E0B` (Amber) · SQL `#10B981` (Emerald) · DSA `#8B5CF6` (Violet)
-- **Universal Semantic Diagram Colors:** Active/In-Flight `#38BDF8` · Success/Hit/ACK `#22C55E` · Waiting/Queue `#F59E0B` · Error/Miss/Deadlock/Drop `#EF4444`
-- **Typography:** `Inter` for UI & story prose · `JetBrains Mono` for code, SQL, memory addresses, & complexity.
+### Approved Theme & Color System (Warm Espresso / Paper & Terracotta)
+- **Dark Mode (Default — Warm Espresso & Terracotta):**
+  - App Background: `#1A1817` · Surface/Cards: `#211E1C` · Sunken: `#282422` · Borders: `#2F2B28` / `#3A3430`
+  - Text: `#EBE4DE` (body), `#F6F1EC` (strong), `#B0A79F` (muted)
+  - Accent: `#D6744A` (terracotta), `#E8865A` (strong), `#47281C` (wash)
+- **Light Mode (Warm Paper & Terracotta):**
+  - App Background: `#FEF4EC` · Surface/Cards: `#FEF7F1` · Sunken: `#F8E9DD` · Borders: `#E9DED5` / `#EADAD0`
+  - Text: `#24211F` (body), `#12100E` (strong), `#5C5652` (muted)
+  - Accent: `#A85128` (burnt terracotta), `#873D1B` (strong), `#FAD4BE` (wash)
+- **Typography (Bundled Locally via `@fontsource`):**
+  - Sans: `@fontsource-variable/inter` (with `tabular-nums`, `14px`–`15px` comfortable prose)
+  - Mono: `@fontsource/jetbrains-mono` (code, SQL, registers, Big-O)
 
 ---
 
