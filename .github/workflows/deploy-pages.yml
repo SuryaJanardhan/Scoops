@@ -28,6 +28,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+          cache-dependency-path: scoop/package-lock.json
 
       - name: Install dependencies
         working-directory: scoop
