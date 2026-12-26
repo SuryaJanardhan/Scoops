@@ -4,6 +4,7 @@ import { Course, Reading } from '@scoops/core/course'
 import type { Lesson } from '@scoops/core/catalog.mjs'
 import { dsaTemplates } from './templates'
 import { BinarySearchBar, DpLcsGrid } from './dsa-visuals'
+import { DijkstraGraph, SlidingWindowBar } from './extra-visuals'
 
 const values = [1, 3, 5, 7, 9]
 
@@ -51,6 +52,8 @@ function LowerBound({ lesson }: { lesson: Lesson }) {
 createRoot(document.getElementById('root')!).render(<Course id="dsa" custom={(lesson) => {
   if (lesson.id === 'binary-search-answer') return { body: <LowerBound lesson={lesson} /> }
   if (lesson.id === 'two-dimensional-dp') return { body: <><Reading lesson={lesson} visual={<DpLcsGrid />} /><TemplateCard id={lesson.id} /></> }
+  if (lesson.id === 'dijkstra-bellman-ford' || lesson.id === 'graph-representations-traversals') return { body: <><Reading lesson={lesson} visual={<DijkstraGraph />} /><TemplateCard id={lesson.id} /></> }
+  if (lesson.id === 'sliding-window' || lesson.id === 'two-pointers-dutch-flag') return { body: <><Reading lesson={lesson} visual={<SlidingWindowBar />} /><TemplateCard id={lesson.id} /></> }
   if (dsaTemplates[lesson.id]) return { body: <><Reading lesson={lesson} /><TemplateCard id={lesson.id} /></> }
 }} practice={(items) => <section className="lesson-section">
   <h2>LeetCode Practice</h2>

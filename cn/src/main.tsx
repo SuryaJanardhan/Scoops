@@ -4,6 +4,7 @@ import { Course, Reading } from '@scoops/core/course'
 import type { Lesson } from '@scoops/core/catalog.mjs'
 import { NetworkModelsLesson, SwitchingLesson } from './network-visuals'
 import { CidrSplitter, TcpLadder } from './tcp-cidr-visuals'
+import { CongestionSawtooth, DnsTree } from './extra-visuals'
 
 function Handshake({ lesson }: { lesson: Lesson }) {
   const [first, setFirst] = useState('100')
@@ -36,4 +37,6 @@ createRoot(document.getElementById('root')!).render(<Course id="cn" custom={(les
   if (lesson.id === 'circuit-packet-switching') return { body: <SwitchingLesson lesson={lesson} /> }
   if (lesson.id === 'tcp-handshake') return { body: <Handshake lesson={lesson} /> }
   if (lesson.id === 'ipv4-cidr' || lesson.id === 'subnetting-vlsm') return { body: <Reading lesson={lesson} visual={<CidrSplitter />} /> }
+  if (lesson.id === 'tcp-congestion-control') return { body: <Reading lesson={lesson} visual={<CongestionSawtooth />} /> }
+  if (lesson.id === 'dns-resolution') return { body: <Reading lesson={lesson} visual={<DnsTree />} /> }
 }} />)

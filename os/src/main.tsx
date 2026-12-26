@@ -8,12 +8,19 @@ import { architectureQuestions, basicsQuestions } from './questions'
 import { theory } from './theory'
 import { SchedulingLab } from './scheduling-lab'
 import { VmTranslator } from './vm-translator'
+import { DeadlockGraph, DiskTrack } from './extra-visuals'
 import { Reading } from '@scoops/core/course'
 
 createRoot(document.getElementById('root')!).render(<Course id="os" custom={(entry) => {
   if (entry.id === 'round-robin') return { body: <SchedulingLab lesson={entry} /> }
   if (['paging-page-tables', 'translation-lookaside-buffer', 'demand-paging'].includes(entry.id)) {
     return { body: <Reading lesson={entry} visual={<VmTranslator />} /> }
+  }
+  if (entry.id === 'deadlock-conditions' || entry.id === 'deadlock-strategies') {
+    return { body: <Reading lesson={entry} visual={<DeadlockGraph />} /> }
+  }
+  if (entry.id === 'disk-scheduling') {
+    return { body: <Reading lesson={entry} visual={<DiskTrack />} /> }
   }
   const foundation = osLessons.find(({ id }) => id === entry.id)
   if (!foundation) return

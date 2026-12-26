@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
 import type { Lesson } from '@scoops/core/catalog.mjs'
 import { BPlusVisual, MvccVisual } from './btree-mvcc-visuals'
+import { AriesReplay, SlottedPage } from './extra-visuals'
 
 function BPlusSplit({ lesson }: { lesson: Lesson }) {
   const [inserted, setInserted] = useState(25)
@@ -30,4 +31,6 @@ function BPlusSplit({ lesson }: { lesson: Lesson }) {
 createRoot(document.getElementById('root')!).render(<Course id="dbms" custom={(lesson) => {
   if (lesson.id === 'btree-bplus') return { body: <BPlusSplit lesson={lesson} /> }
   if (lesson.id === 'isolation-mvcc') return { body: <Reading lesson={lesson} visual={<MvccVisual />} /> }
+  if (lesson.id === 'checkpoints-aries') return { body: <Reading lesson={lesson} visual={<AriesReplay />} /> }
+  if (lesson.id === 'slotted-pages-heap') return { body: <Reading lesson={lesson} visual={<SlottedPage />} /> }
 }} />)
