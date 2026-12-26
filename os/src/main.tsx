@@ -7,9 +7,14 @@ import { FileReadDemo } from './file-read-demo'
 import { architectureQuestions, basicsQuestions } from './questions'
 import { theory } from './theory'
 import { SchedulingLab } from './scheduling-lab'
+import { VmTranslator } from './vm-translator'
+import { Reading } from '@scoops/core/course'
 
 createRoot(document.getElementById('root')!).render(<Course id="os" custom={(entry) => {
   if (entry.id === 'round-robin') return { body: <SchedulingLab lesson={entry} /> }
+  if (['paging-page-tables', 'translation-lookaside-buffer', 'demand-paging'].includes(entry.id)) {
+    return { body: <Reading lesson={entry} visual={<VmTranslator />} /> }
+  }
   const foundation = osLessons.find(({ id }) => id === entry.id)
   if (!foundation) return
   const lesson = theory[foundation.id]

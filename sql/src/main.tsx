@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Course } from '@scoops/core/course'
+import { Course, Reading } from '@scoops/core/course'
+import { JoinMatcher, WindowFrameVisual } from './sql-visuals'
 
 type Result = { columns: string[]; values: (string | number | null)[][]; limited: boolean }
 type Check = { passed: boolean; message: string }
@@ -98,7 +99,10 @@ function Exercise({ prompt, starter, solution }: { prompt: string; starter: stri
   </div>
 }
 
-createRoot(document.getElementById('root')!).render(<Course id="sql" practice={(items) => <section className="lesson-section">
+createRoot(document.getElementById('root')!).render(<Course id="sql" custom={(lesson) => {
+  if (lesson.id === 'outer-joins' || lesson.id === 'inner-cross-join') return { body: <Reading lesson={lesson} visual={<JoinMatcher />} /> }
+  if (lesson.id === 'lag-lead-running-totals' || lesson.id === 'over-partition') return { body: <Reading lesson={lesson} visual={<WindowFrameVisual />} /> }
+}} practice={(items) => <section className="lesson-section">
   <h2>SQL Practice</h2>
   <p>Each run starts with a fresh copy of <code>departments</code>, <code>employees</code>, and <code>orders</code> and checks your output automatically.</p>
   <details className="sql-schema"><summary>View Seed Tables &amp; Columns (3 tables)</summary>

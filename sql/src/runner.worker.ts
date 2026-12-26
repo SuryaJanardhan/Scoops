@@ -13,10 +13,11 @@ function runStatements(database: Database, sql: string): Result[] {
     const values: (string | number | null)[][] = []
     while (statement.step()) {
       values.push(statement.get().map((value) => value instanceof Uint8Array ? `Blob (${value.length} bytes)` : value))
-      if (values.length === 100) break
+      if (values.length === 101) break
     }
     const columns = statement.getColumnNames()
-    if (columns.length) output.push({ columns, values, limited: values.length === 100 })
+    const limited = values.length === 101
+    if (columns.length) output.push({ columns, values: limited ? values.slice(0, 100) : values, limited })
   }
   return output
 }

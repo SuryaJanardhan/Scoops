@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
 import type { Lesson } from '@scoops/core/catalog.mjs'
 import { dsaTemplates } from './templates'
+import { BinarySearchBar, DpLcsGrid } from './dsa-visuals'
 
 const values = [1, 3, 5, 7, 9]
 
@@ -39,7 +40,7 @@ function LowerBound({ lesson }: { lesson: Lesson }) {
     <Reading lesson={lesson} narrative={{
       intro: `Find the first value at least ${needle} in [${values.join(', ')}]. Each comparison removes part of the candidate range.`,
       mechanics: `Start with [0, ${values.length}). If the midpoint value is below ${needle}, move the low bound past that midpoint. Otherwise keep the midpoint as a possible answer by making it the high bound. When the bounds meet, return index ${low}${low === values.length ? ', which is past the end' : ` with value ${values[low]}`}.`,
-    }} controls={<div className="demo-parameters"><label>Target<input name="search-target" type="number" value={target} onChange={(event) => setTarget(event.target.value)} /></label></div>} override={{
+    }} controls={<div className="demo-parameters"><label>Target<input name="search-target" type="number" value={target} onChange={(event) => setTarget(event.target.value)} /></label></div>} visual={<BinarySearchBar values={values} needle={needle} />} override={{
       mode: 'trace', caption: `Search [${values.join(', ')}] for the first value at least ${needle}.`,
       columns: ['Event', 'Candidate Range', 'Midpoint Value', 'Next Range or Answer'], rows: states,
     }} />
@@ -49,6 +50,7 @@ function LowerBound({ lesson }: { lesson: Lesson }) {
 
 createRoot(document.getElementById('root')!).render(<Course id="dsa" custom={(lesson) => {
   if (lesson.id === 'binary-search-answer') return { body: <LowerBound lesson={lesson} /> }
+  if (lesson.id === 'two-dimensional-dp') return { body: <><Reading lesson={lesson} visual={<DpLcsGrid />} /><TemplateCard id={lesson.id} /></> }
   if (dsaTemplates[lesson.id]) return { body: <><Reading lesson={lesson} /><TemplateCard id={lesson.id} /></> }
 }} practice={(items) => <section className="lesson-section">
   <h2>LeetCode Practice</h2>

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
 import type { Lesson } from '@scoops/core/catalog.mjs'
 import { NetworkModelsLesson, SwitchingLesson } from './network-visuals'
+import { CidrSplitter, TcpLadder } from './tcp-cidr-visuals'
 
 function Handshake({ lesson }: { lesson: Lesson }) {
   const [first, setFirst] = useState('100')
@@ -19,7 +20,7 @@ function Handshake({ lesson }: { lesson: Lesson }) {
         onChange={(event) => setFirst(event.target.value)} /></label>
       <label>Server Initial Sequence<input type="number" name="server-isn" min="0" max="4294967295" step="1" value={second}
         onChange={(event) => setSecond(event.target.value)} /></label>
-    </div>} override={{
+    </div>} visual={<TcpLadder cSeq={client} sSeq={server} />} override={{
       mode: 'trace', caption: 'SYN consumes one number in each independent 32-bit sequence space.',
       columns: ['Event', 'Client', 'TCP Segment', 'Server'],
       rows: [
@@ -34,4 +35,5 @@ createRoot(document.getElementById('root')!).render(<Course id="cn" custom={(les
   if (lesson.id === 'osi-tcp-ip') return { body: <NetworkModelsLesson /> }
   if (lesson.id === 'circuit-packet-switching') return { body: <SwitchingLesson lesson={lesson} /> }
   if (lesson.id === 'tcp-handshake') return { body: <Handshake lesson={lesson} /> }
+  if (lesson.id === 'ipv4-cidr' || lesson.id === 'subnetting-vlsm') return { body: <Reading lesson={lesson} visual={<CidrSplitter />} /> }
 }} />)

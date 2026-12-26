@@ -9,6 +9,7 @@ import { Flowchart } from './flowchart'
 import { lessonFlow, starts } from './learning-path'
 import './theme.css'
 import './lesson.css'
+import './visuals.css'
 
 export function MasteryCheck({ questions }: { questions: readonly Question[] }) {
   const [answers, setAnswers] = useState<Record<number, number>>({})

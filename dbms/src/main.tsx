@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
 import type { Lesson } from '@scoops/core/catalog.mjs'
+import { BPlusVisual, MvccVisual } from './btree-mvcc-visuals'
 
 function BPlusSplit({ lesson }: { lesson: Lesson }) {
   const [inserted, setInserted] = useState(25)
@@ -15,7 +16,7 @@ function BPlusSplit({ lesson }: { lesson: Lesson }) {
       <legend>Insert a Key Into the Full Leaf</legend>
       {[5, 15, 25, 35].map((key) => <label key={key}><input type="radio" name="btree-key" checked={key === inserted}
         onChange={() => setInserted(key)} /> {key}</label>)}
-    </fieldset>} override={{
+    </fieldset>} visual={<BPlusVisual inserted={inserted} />} override={{
       mode: 'trace', caption: `The leaf holds three keys. Insert ${inserted} and copy the least key of the new right leaf to the parent.`,
       columns: ['Event', 'Parent', 'Left Leaf', 'Right Leaf'],
       rows: [
@@ -26,6 +27,7 @@ function BPlusSplit({ lesson }: { lesson: Lesson }) {
     }} />
 }
 
-createRoot(document.getElementById('root')!).render(<Course id="dbms" custom={(lesson) =>
-  lesson.id === 'btree-bplus' ? { body: <BPlusSplit lesson={lesson} /> } : undefined
-} />)
+createRoot(document.getElementById('root')!).render(<Course id="dbms" custom={(lesson) => {
+  if (lesson.id === 'btree-bplus') return { body: <BPlusSplit lesson={lesson} /> }
+  if (lesson.id === 'isolation-mvcc') return { body: <Reading lesson={lesson} visual={<MvccVisual />} /> }
+}} />)
