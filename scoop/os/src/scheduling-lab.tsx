@@ -15,7 +15,7 @@ export function SchedulingLab({ lesson }: { lesson: Lesson }) {
   const { timeline, stats } = roundRobin(workload, quantum)
   const trace: Example = {
     mode: 'trace', caption: `Jobs A=5, B=3, C=1. All arrive at tick 0. Quantum ${quantum}.`,
-    columns: ['Event', 'Interval', 'CPU', 'Ready Queue at Start'],
+    columns: ['Event', 'Interval', 'CPU', 'Ready Queue After Dispatch'],
     rows: timeline.map(({ name, start, end, remaining, queue }) => [
       remaining ? `${name} Uses Its Slice` : `${name} Completes`, `${start}–${end}`,
       `${name} · ${remaining ? `${remaining} left` : 'done'}`, queue.join(' → ') || 'Empty',

@@ -174,27 +174,13 @@ body:has(dialog[open]) { overflow: hidden; }
 .board-interactive .board-stage { background-image: none; }
 
 .search-results small { display: block; color: var(--muted); font-size: 11px; }
-.board[data-diagram="trace"] .board-stage { height: clamp(180px, 26vw, 268px); }
-.board[data-diagram="trace"] .board-label { max-width: 25%; white-space: normal; text-align: center; justify-content: center; line-height: 1.25; overflow-wrap: anywhere; translate: -50% -100%; }
-.board[data-diagram="trace"] .board-label[data-active="true"] { border-color: var(--accent); }
-.board[data-diagram="trace"] .board-node-dot { display: none; }
-.board[data-diagram="trace"]:has(.board-unavailable) .board-stage { display: none; }
 .trace-events { display: flex; gap: 5px; padding: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); }
 .trace-events button { padding: 7px 10px; min-height: 40px; border-radius: 6px; font: 600 13px/1.3 var(--font-reading); color: var(--muted); border: 1px solid var(--line); }
 .trace-events button:hover { color: var(--strong); background: var(--sunken); }
 .trace-events button[aria-pressed="true"] { color: var(--accent-strong); border-color: var(--accent); background: var(--note-bg); }
-.prior-reading { display: block; font-weight: 400; color: var(--muted); margin-bottom: 4px; }
-.board[data-diagram="trace"] .diagram-registers dt { font-size: 13px; font-weight: 600; }
-.board[data-diagram="trace"] .diagram-registers dd { font: 13px/1.45 'JetBrains Mono', monospace; }
-.board[data-diagram="trace"] .diagram-registers [data-active="true"] dd { color: var(--accent-strong); }
 .trace-history summary { cursor: pointer; padding-block: 12px; color: var(--accent-strong); font-weight: 600; }
 .trace-history summary:hover { color: var(--strong); }
 @media (max-width: 600px) {
-  .board[data-diagram="trace"] .board-stage { height: 156px; }
-  .board[data-diagram="trace"] .board-label { font-size: 11px; padding: 3px; }
-  .board[data-diagram="trace"] .diagram-registers { grid-auto-flow: row; }
-  .board[data-diagram="trace"] .diagram-registers > div { grid-template-columns: 37% minmax(0, 1fr); padding: 9px 12px; gap: 10px; border-inline-start: 3px solid transparent; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-  .board[data-diagram="trace"] .diagram-registers > div[data-active="true"] { border-inline-start-color: var(--accent); }
   .trace-events button { flex: 1 1 110px; min-height: 44px; }
 }
 

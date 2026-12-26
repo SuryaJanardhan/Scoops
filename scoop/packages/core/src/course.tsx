@@ -59,7 +59,7 @@ export function Reading({ lesson, override, controls, narrative, visual }: {
     {flow && !visual && <Flowchart {...flow} />}
     <section className="lesson-section"><h2>Walk Through the Example</h2><p>{narrative?.mechanics ?? mechanics}</p>
       {example.mode === 'trace' && !visual ? <>
-        <Trace example={example} />
+        <Trace key={JSON.stringify(example)} example={example} lessonId={lesson.id} />
         <details className="trace-history">
           <summary>Compare All Events</summary>
           <ExampleTable example={example} />

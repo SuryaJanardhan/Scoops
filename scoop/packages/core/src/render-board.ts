@@ -27,7 +27,7 @@ export function renderBoard(
   const model = diagram ? buildLessonScene(scene, diagram) : buildCover(scene)
 
   const phases = diagram?.phases ?? trace
-  const duration = diagram?.kind === 'trace' ? phases.length * 3400 : 13500
+  const duration = 13500
   let elapsed = 0
   let frame = 0
   let previous: number | undefined
@@ -92,13 +92,6 @@ export function renderBoard(
   resize()
 
   return {
-    inspect(index: number) {
-      playing = false
-      syncLoop()
-      const start = phases[index - 1]?.end ?? 0
-      elapsed = duration * (start + phases[index].end) / 2
-      draw()
-    },
     setPlaying(next: boolean) {
       playing = next
       syncLoop()

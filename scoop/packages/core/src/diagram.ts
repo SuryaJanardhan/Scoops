@@ -7,11 +7,10 @@ export interface ScenePhase {
   readings: readonly string[]
 }
 
-export type ComponentKind = 'processor' | 'queue' | 'endpoint' | 'page' | 'register' | 'signal'
 
 export interface Diagram {
-  kind: 'layers' | 'interrupt' | 'rings' | 'trace'
-  nodes: readonly { name: string; color: 'sage' | 'ochre' | 'terracotta'; component?: ComponentKind }[]
+  kind: 'layers' | 'interrupt' | 'rings'
+  nodes: readonly { name: string; color: 'sage' | 'ochre' | 'terracotta' }[]
   title: string
   caption: string
   phases: readonly ScenePhase[]
