@@ -101,22 +101,24 @@ export function buildLessonScene(scene: THREE.Scene, diagram: Diagram) {
     const segments = signal > 0 && signal < positions.length - 1
       ? [link(positions[signal - 1], positions[signal]), link(positions[signal], positions[signal + 1])]
       : []
-    const resting = tiles.map((tile) => tile.position.y)
+    const pulse = new THREE.MeshStandardMaterial({ color: 0xd87850, emissive: 0x9f3818 })
+    const markers = positions.map(({ x, z }) => box(1.78, 0.055, 0.09, x, 0.23, z + 0.64, rails))
     return {
       anchors: positions.map((point) => point.clone().setY(1.48)),
       scale: diagram.nodes.length > 2 ? 5.85 : 4.35,
       update(phase: number, t: number) {
-        const before = diagram.phases[(phase + diagram.phases.length - 1) % diagram.phases.length]
+        const before = diagram.phases[phase - 1]
         const after = diagram.phases[phase]
         if (segments.length) {
           const packet = after.readings[signal]
           const direction = packet.startsWith('→') ? 1 : packet.startsWith('←') ? -1 : 0
           segments.forEach((activate) => activate(direction, data))
         }
+        pulse.emissiveIntensity = 0.28 + 0.5 * Math.sin(Math.PI * t)
         tiles.forEach((tile, index) => {
-          const changed = before.readings[index] !== after.readings[index]
-          tile.material = changed ? data : rails
-          tile.position.y = resting[index] + (changed && diagram.nodes[index].component !== 'endpoint' ? 0.07 * (1 - t) ** 5 : 0)
+          const changed = before && before.readings[index] !== after.readings[index]
+          tile.material = changed ? pulse : data
+          markers[index].material = changed ? pulse : rails
         })
       },
     }

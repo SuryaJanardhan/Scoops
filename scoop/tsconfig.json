@@ -4,10 +4,33 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["vite/client"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "vite/client"
+    ],
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["packages/core/src", "portal/src", "os/src", "cn/src", "dbms/src", "sql/src", "dsa/src", "docker/src", "kubernetes/src"]
+  "include": [
+    "packages/core/src",
+    "portal/src",
+    "os/src",
+    "cn/src",
+    "dbms/src",
+    "sql/src",
+    "dsa/src",
+    "docker/src",
+    "kubernetes/src",
+    "backend/src",
+    "redis/src",
+    "rabbitmq/src",
+    "git/src",
+    "genai/src",
+    "deep-learning/src",
+    "computer-vision/src"
+  ]
 }

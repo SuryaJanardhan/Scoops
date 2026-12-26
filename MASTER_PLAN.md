@@ -235,3 +235,67 @@ Scoops/
    - *Self-Healing Apps:* ReplicaSets & Deployments · Rolling Updates, Readiness & Liveness Probes
 3. **Networking & Configuration**
    - *Traffic & Config:* Services (ClusterIP, NodePort, LoadBalancer) · Ingress & Path Routing · ConfigMaps & Secrets · Requests, Limits & Horizontal Autoscaling
+
+### Subject 8: Backend (`/backend`)
+1. **API & Server Foundations**
+   - *Request Lifecycle:* REST, HTTP Methods & Status Codes · Middleware Pipelines & Error Handling
+   - *Data & Persistence:* Input Validation, ORMs & Migrations · Offset vs Cursor Pagination & Filtering
+2. **Security & Identity**
+   - *Auth & Sessions:* Cookies, Sessions & JWTs · Password Hashing, RBAC & OAuth Basics
+3. **Reliability & Scale**
+   - *Production Patterns:* Idempotency Keys, Timeouts & Backoff · Rate Limiting & Cache-Aside
+
+### Subject 9: Redis (`/redis`)
+1. **Core In-Memory Model**
+   - *Data Structures:* Why Redis Is Fast & Strings/TTL · Hashes, Lists, Sets & Sorted Sets
+2. **Caching & Rate Limiting**
+   - *Real-World Patterns:* Cache-Aside, Write-Through & Thundering Herd · Fixed Window vs Sliding Window Rate Limiting
+3. **Persistence & Concurrency**
+   - *Durability & Pub/Sub:* RDB Snapshots, AOF Logs & Eviction Policies · Pub/Sub, Streams & Distributed Locks
+
+### Subject 10: RabbitMQ (`/rabbitmq`)
+1. **Messaging Foundations**
+   - *Core Architecture:* Async Decoupling & Producers/Queues/Consumers · Direct, Fanout, Topic & Headers Exchanges
+2. **Delivery Guarantees**
+   - *Reliability:* Acknowledgments, Prefetch & Fair Dispatch · Dead Letter Queues & Poison Messages
+3. **Production Patterns**
+   - *Scale & Resilience:* At-Least-Once Delivery & Idempotency · RabbitMQ vs Kafka: When to Use Which
+
+### Subject 11: Git (`/git`)
+1. **Snapshots & Daily Flow**
+   - *Three Trees:* Working Tree, Staging Area & Repository · add -p, commit, status & diff
+   - *History & Refs:* HEAD, Branches, Tags & Ways to Refer to Commits · branch, switch & stash
+2. **Integrating Changes**
+   - *Merge & Rebase:* Fast-Forward, 3-Way Merge & Conflicts · Rebase vs Merge & Cherry-Pick
+3. **Remotes & Recovery**
+   - *Safe Undo & Sync:* fetch, pull, push & Force-with-Lease · restore, revert, reset Modes & reflog
+
+### Subject 12: Generative AI (`/genai`)
+1. **Language Model Foundations**
+   - *Tokens & Attention:* Tokens, Context & Next-Token Prediction · Transformers & Self-Attention
+   - *Training & Decoding:* Pretraining, Instruction Tuning & Preferences · Temperature, Top-p & Decoding
+2. **Building Applications**
+   - *Prompts & Tools:* Prompt Design & Structured Output · Tool Calling & Validation
+   - *Retrieval & Grounding:* Embeddings & Vector Similarity · Chunking & Hybrid Search · RAG, Reranking & Citations
+   - *Agents & Integration:* ReAct Agents & Bounded Workflows · Model Context Protocol
+3. **Quality & Production**
+   - *Evaluation & Guardrails:* Guardrails, Permissions & Privacy · Evaluation Sets & Failure Analysis
+   - *Serving & Adaptation:* Latency, Token Budgets & Caching · Prompting, RAG & Fine-Tuning
+
+### Subject 13: Deep Learning (`/deep-learning`)
+1. **Neural Network Foundations**
+   - *Representing an Input:* Tensors, Features & Batches · Weights, Bias & ReLU
+2. **Learning From Errors**
+   - *Optimization:* Predictions, Softmax & Loss · Backpropagation & Gradient Descent
+   - *Generalization:* Mini-Batches, Epochs & Learning Rates · Overfitting, Dropout & Validation
+3. **Learning Image Features**
+   - *Convolution & Transfer:* Convolution, Stride & Pooling · Transfer Learning & Fine-Tuning
+
+### Subject 14: Computer Vision (`/computer-vision`)
+1. **Image Foundations**
+   - *Pixels & Geometry:* Pixels, RGB & Coordinates · Cropping, Resizing & Interpolation
+2. **Classical Vision**
+   - *Filters & Edges:* Kernels, Blur & Sharpening · Gradients, Sobel & Canny
+   - *Masks & Regions:* Thresholding & Morphology · Connected Components & Contours
+3. **Visual Recognition**
+   - *Predictions & Evaluation:* Classification, Detection & Segmentation · IoU, Precision, Recall & NMS

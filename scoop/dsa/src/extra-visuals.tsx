@@ -79,3 +79,50 @@ export function SlidingWindowBar() {
     <p className="viz-note">{s.note}</p>
   </figure>
 }
+
+export function FlagPartition() {
+  const states = [
+    { name: 'Start', values: [2, 0, 1], low: 0, scan: 0, high: 2, note: 'All three positions are unknown. Inspect index 0 first.' },
+    { name: 'Swap 2 right', values: [1, 0, 2], low: 0, scan: 0, high: 1, note: 'The 2 is fixed at the right. Keep scan at 0 to inspect the incoming 1.' },
+    { name: 'Accept 1', values: [1, 0, 2], low: 0, scan: 1, high: 1, note: 'The 1 belongs in the middle region. Move scan forward to inspect 0.' },
+    { name: 'Swap 0 left', values: [0, 1, 2], low: 1, scan: 2, high: 1, note: 'Scan has passed high. No unknown items remain.' },
+  ]
+  const [selected, setSelected] = useState(0)
+  const state = states[selected]
+  return <figure className="viz-card">
+    <figcaption>Partition the Unknown Region</figcaption>
+    <div role="group" aria-label="Partition operation" className="viz-tabs">
+      {states.map(({ name }, index) => <button key={name} type="button" aria-pressed={selected === index}
+        onClick={() => setSelected(index)} className="viz-tab">{name}</button>)}
+    </div>
+    <div className="arr-bar">
+      {state.values.map((value, index) => {
+        const unknown = index >= state.scan && index <= state.high
+        const pins = ['low', 'scan', 'high'].filter((key) => state[key as 'low' | 'scan' | 'high'] === index)
+        return <div key={index} className="arr-cell" data-zone={unknown ? 'mid' : 'found'}>
+          <small>Index {index}</small><strong>{value}</strong><small>{unknown ? 'Unknown' : ['Zero', 'One', 'Two'][value]}</small>
+          {pins.length > 0 && <span className="pin">{pins.join(' · ')}</span>}
+        </div>
+      })}
+    </div>
+    <p aria-live="polite" className="viz-note">{state.note}</p>
+  </figure>
+}
+
+export function TraversalMap() {
+  const [breadth, setBreadth] = useState(true)
+  const visit = breadth ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'D', 'C']
+  return <figure className="viz-card">
+    <figcaption>Visit the Same Four Stations</figcaption>
+    <div className="viz-tabs" role="group" aria-label="Traversal strategy">
+      <button className="viz-tab" type="button" aria-pressed={breadth} onClick={() => setBreadth(true)}>Breadth first</button>
+      <button className="viz-tab" type="button" aria-pressed={!breadth} onClick={() => setBreadth(false)}>Depth first</button>
+    </div>
+    <div className="station-tree" aria-label="A connects to B and C. B connects to D.">
+      {['A', 'B', 'C', 'D'].map((id) => <span key={id}>{id}<small>{visit.indexOf(id) + 1}</small></span>)}
+    </div>
+    <p className="viz-note" aria-live="polite"><strong>{visit.join(' → ')}</strong> · {breadth
+      ? 'C was waiting in the queue before B discovered D.'
+      : 'Follow B to D before returning to A to explore C.'}</p>
+  </figure>
+}

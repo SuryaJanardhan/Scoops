@@ -26,6 +26,8 @@ export function renderBoard(
 
   const model = diagram ? buildLessonScene(scene, diagram) : buildCover(scene)
 
+  const phases = diagram?.phases ?? trace
+  const duration = diagram?.kind === 'trace' ? phases.length * 3400 : 13500
   let elapsed = 0
   let frame = 0
   let previous: number | undefined
@@ -34,7 +36,7 @@ export function renderBoard(
   let playing = false
 
   function draw() {
-    const state = traceAt(elapsed, diagram?.phases ?? trace, diagram ? 13500 : undefined)
+    const state = traceAt(elapsed, phases, duration)
     const t = state.position * state.position * (3 - 2 * state.position)
     model.update(state.phase, t)
     if (state.phase !== previousPhase) {
@@ -90,6 +92,13 @@ export function renderBoard(
   resize()
 
   return {
+    inspect(index: number) {
+      playing = false
+      syncLoop()
+      const start = phases[index - 1]?.end ?? 0
+      elapsed = duration * (start + phases[index].end) / 2
+      draw()
+    },
     setPlaying(next: boolean) {
       playing = next
       syncLoop()
@@ -101,7 +110,7 @@ export function renderBoard(
       document.removeEventListener('visibilitychange', syncLoop)
       const materials = new Set<THREE.Material>()
       scene.traverse((object) => {
-        if (object instanceof THREE.Mesh) {
+        if (object instanceof THREE.Mesh || object instanceof THREE.GridHelper) {
           object.geometry.dispose()
           materials.add(object.material)
         }

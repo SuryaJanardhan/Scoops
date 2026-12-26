@@ -8,6 +8,7 @@
     "./course": "./src/course.tsx",
     "./lesson.css": "./src/lesson.css",
     "./flowchart": "./src/flowchart.tsx",
+    "./pixel-lab": "./src/pixel-lab.tsx",
     "./board": "./src/board.tsx",
     "./os-lessons.mjs": "./src/os-lessons.mjs",
     "./diagram": "./src/diagram.ts",

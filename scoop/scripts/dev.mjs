@@ -1,7 +1,8 @@
 import { createServer } from 'vite'
 import tailwind from '@tailwindcss/vite'
 
-const subjects = ['os', 'cn', 'dbms', 'sql', 'dsa', 'docker', 'kubernetes']
+import { subjects as courses } from '../packages/core/src/catalog.mjs'
+const subjects = courses.map(({ id }) => id)
 const servers = new Map()
 const portal = await createServer({
   root: 'portal', base: '/', cacheDir: '../node_modules/.vite-portal',

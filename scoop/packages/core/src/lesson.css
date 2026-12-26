@@ -166,7 +166,7 @@ table caption { text-align: start; color: var(--muted); padding: 8px 12px; font-
 .flowchart .flow-badge { display: inline-block; width: fit-content; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent-strong); margin-bottom: 1px; }
 .flowchart li[data-kind="loop"] .flow-badge { color: var(--sage); }
 .flowchart li:not(:last-child)::after { content: ''; position: absolute; width: 8px; height: 8px; border-top: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); transform: rotate(45deg); right: -14px; top: calc(50% - 4px); }
-@media (max-width: 520px) {
+@media (max-width: 640px), (min-width: 801px) and (max-width: 1020px) {
   .flowchart ol { grid-auto-flow: row; gap: 16px; }
   .flowchart li:not(:last-child)::after { right: calc(50% - 4px); top: auto; bottom: -10px; transform: rotate(135deg); }
 }

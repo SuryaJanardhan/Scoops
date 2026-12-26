@@ -37,7 +37,7 @@ export function Header({ subject, children }: { subject?: string; children?: Rea
 
   const results = subjects.flatMap((course) => course.lessons
     .filter(({ title, topic, group, keywords }) => {
-      const searchable = `${course.name} ${topic} ${group} ${title} ${keywords ?? ''}`.toLowerCase()
+      const searchable = `${course.id} ${course.name} ${topic} ${group} ${title} ${keywords ?? ''}`.toLowerCase()
       return query.toLowerCase().trim().split(/\s+/).every((term) => searchable.includes(term))
     })
     .map((lesson) => ({ ...lesson, href: lessonHref(course, lesson.id), subjectName: course.name })))

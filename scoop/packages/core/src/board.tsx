@@ -13,6 +13,7 @@ export function Board({ diagram }: { diagram?: Diagram }) {
   const interactive = diagram !== undefined
   const nodes = diagram?.nodes ?? coverNodes
   const stages = diagram?.phases ?? trace
+  const inspect = useRef<(index: number) => void>(() => {})
   const mount = useRef<HTMLDivElement>(null)
   const labels = useRef<HTMLDivElement>(null)
   const motion = useRef(false)
@@ -36,6 +37,7 @@ export function Board({ diagram }: { diagram?: Diagram }) {
     import('./render-board').then(({ renderBoard }) => {
       if (disposed || !mount.current || !labels.current) return
       const scene = renderBoard(mount.current, labels.current, setPhase, diagram)
+      inspect.current = scene.inspect
       cleanUp = scene.dispose
       setRendererMotion.current = scene.setPlaying
       setStatus('ready')
@@ -51,12 +53,15 @@ export function Board({ diagram }: { diagram?: Diagram }) {
   }, [diagram])
 
   const activeStage = diagram?.phases[phase]
+  const tracing = diagram?.kind === 'trace'
+  const previous = diagram?.phases[phase - 1]
+  const changed = (index: number) => previous && previous.readings[index] !== activeStage?.readings[index]
 
   return <figure className={`board ${interactive ? 'board-interactive' : 'board-cover'}`} data-diagram={diagram?.kind}>
     {interactive && <div className="board-toolbar">
       <div className="board-state"><Radio className="signal" size={16} aria-hidden="true" /><div>
-        <strong>{status === 'ready' ? stages[phase].title : diagram.title}</strong>
-        <span>{status === 'ready' ? stages[phase].detail : stages[0].detail}</span>
+        <strong>{status === 'ready' || tracing ? stages[phase].title : diagram.title}</strong>
+        <span>{status === 'ready' || tracing ? stages[phase].detail : stages[0].detail}</span>
       </div></div>
       <button type="button" className="play-button" disabled={status !== 'ready'} onClick={() => setPlaying(!playing)}>
         {playing && status === 'ready' ? <><Pause size={16} aria-hidden="true" /> Pause</> : <><Play size={16} aria-hidden="true" /> Play</>}
@@ -66,9 +71,9 @@ export function Board({ diagram }: { diagram?: Diagram }) {
       <div ref={mount} className="board-canvas" aria-hidden="true" />
       <div ref={labels} className="board-labels" data-ready={status === 'ready'} aria-hidden="true">
         {nodes.map((node, index) => <div key={node.name} className="board-label" data-color={node.color}
-          data-active={interactive && status === 'ready' && activeStage?.active === index}>
+          data-active={tracing ? Boolean(changed(index)) : activeStage?.active === index}>
           {'Icon' in node ? <node.Icon size={15} /> : <span className="board-node-dot" />}
-          <span>{node.name}{diagram?.kind === 'trace' && <strong>{activeStage?.readings[index]}</strong>}</span>
+          <span>{node.name}</span>
         </div>)}
       </div>
       {interactive && status === 'ready' && <button className="stage-toggle" type="button" tabIndex={-1}
@@ -76,9 +81,21 @@ export function Board({ diagram }: { diagram?: Diagram }) {
       {status === 'loading' && <span className="sr-only" role="status">Loading diagram…</span>}
       {status === 'fallback' && interactive && <span className="board-unavailable" role="status">3D unavailable. Read the diagram description below.</span>}
     </div>
-    {diagram && activeStage && <dl className={diagram.kind === 'trace' ? 'sr-only' : 'diagram-registers'} aria-label="Component State">
-      {diagram.nodes.map((node, index) => <div key={node.name} data-active={activeStage.active === index} data-color={node.color}>
-        <dt>{node.name}</dt><dd>{activeStage.readings[index]}</dd>
+    {tracing && status !== 'loading' && <div className="trace-events" role="group" aria-label="Inspect an event and pause playback">
+      {diagram.phases.map((event, index) => <button type="button" key={index} aria-pressed={phase === index}
+        onClick={() => {
+          setPlaying(false)
+          inspect.current(index)
+          setPhase(index)
+        }}>{event.title}</button>)}
+    </div>}
+    {diagram && activeStage && <dl className="diagram-registers" aria-label="Component State">
+      {diagram.nodes.map((node, index) => <div key={node.name} data-active={tracing ? Boolean(changed(index)) : activeStage.active === index} data-color={node.color}>
+        <dt>{node.name}</dt>
+        <dd>
+          {tracing && previous && changed(index) && <span className="prior-reading"><span className="sr-only">Previously </span>{previous.readings[index]} → </span>}
+          {activeStage.readings[index]}
+        </dd>
       </div>)}
     </dl>}
     <figcaption className={interactive && diagram.kind !== 'trace' ? 'board-caption' : 'sr-only'}>

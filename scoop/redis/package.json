@@ -1,0 +1,1 @@
+{"name":"@scoops/redis","private":true,"type":"module","dependencies":{"@scoops/core":"*"}}

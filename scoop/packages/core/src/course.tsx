@@ -54,12 +54,17 @@ export function Reading({ lesson, override, controls, narrative, visual }: {
   return <>
     <section className="lesson-basics"><h2>The Basic Idea</h2><p>{definition}</p></section>
     <p className="lesson-intro">{narrative?.intro ?? intro}</p>
+    {controls}
     {visual}
-    {flow && <Flowchart {...flow} />}
+    {flow && !visual && <Flowchart {...flow} />}
     <section className="lesson-section"><h2>Walk Through the Example</h2><p>{narrative?.mechanics ?? mechanics}</p>
-      {controls}
-      {example.mode === 'trace' && <Trace example={example} />}
-      <ExampleTable example={example} />
+      {example.mode === 'trace' && !visual ? <>
+        <Trace example={example} />
+        <details className="trace-history">
+          <summary>Compare All Events</summary>
+          <ExampleTable example={example} />
+        </details>
+      </> : <ExampleTable example={example} />}
     </section>
     {lesson.sections?.map(({ title, text }) => <section className="lesson-section" key={title}><h2>{title}</h2><p>{text}</p></section>)}
     <aside className="lesson-takeaway"><h2>What to Watch For</h2><p>{caveat}</p></aside>
@@ -184,7 +189,20 @@ export function Course({ id, custom, practice }: {
       </dialog>
       <main id="main" className="lesson" tabIndex={-1}>
         <article key={current.id}>
-          <div className="lesson-path"><span>{current.topic}</span><span aria-hidden="true">/</span><span>{current.group}</span></div>
+          <details className="topic-map">
+            <summary>{current.topic} / {current.group}</summary>
+            <nav aria-label="Topic map">
+              {groups.filter(({ topic }) => topic === current.topic).map((group) => <section key={group.title}>
+                <strong>{group.title}</strong>
+                {group.lessons.map((entry) => <a href={lessonHref(subject, entry.id)} key={entry.id}
+                  aria-current={entry.id === current.id ? 'page' : undefined}>
+                  <span className="map-node" aria-hidden="true">{progress[keyFor(entry.id)] && <Check size={12} />}</span>
+                  {entry.title}
+                  {progress[keyFor(entry.id)] && <span className="sr-only">Completed</span>}
+                </a>)}
+              </section>)}
+            </nav>
+          </details>
           <h1 id={current.id}>{current.title}</h1>
           {start && <aside className="topic-start"><h2>{start[0]}</h2><p>{start[1]}</p></aside>}
           {customized?.body ?? <Reading lesson={current} />}

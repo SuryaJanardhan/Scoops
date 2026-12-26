@@ -1,3 +1,10 @@
+import { computerVisionGroups } from '../../../computer-vision/src/content.mjs'
+import { deepLearningGroups } from '../../../deep-learning/src/content.mjs'
+import { genaiGroups } from '../../../genai/src/content.mjs'
+import { gitGroups } from '../../../git/src/content.mjs'
+import { rabbitmqGroups } from '../../../rabbitmq/src/content.mjs'
+import { redisGroups } from '../../../redis/src/content.mjs'
+import { backendGroups } from '../../../backend/src/content.mjs'
 import { osLessons } from './os-lessons.mjs'
 import { osGroups } from '../../../os/src/content.mjs'
 import { cnGroups } from '../../../cn/src/content.mjs'
@@ -19,6 +26,13 @@ export const subjects = [
   { id: 'dsa', name: 'Data Structures & Algorithms', summary: 'Graphs, trees & problem solving', groups: dsaGroups },
   { id: 'docker', name: 'Docker', summary: 'Containers, images, volumes & compose', groups: dockerGroups },
   { id: 'kubernetes', name: 'Kubernetes', summary: 'Pods, rollouts, services & scaling', groups: k8sGroups },
+  { id: 'backend', name: 'Backend', summary: 'Requests, identity & reliability', groups: backendGroups },
+  { id: 'redis', name: 'Redis', summary: 'Caching, data structures & persistence', groups: redisGroups },
+  { id: 'rabbitmq', name: 'RabbitMQ', summary: 'Routing, delivery & retries', groups: rabbitmqGroups },
+  { id: 'git', name: 'Git', summary: 'Snapshots, branches & recovery', groups: gitGroups },
+  { id: 'genai', name: 'Generative AI', summary: 'Transformers, retrieval & agents', groups: genaiGroups },
+  { id: 'deep-learning', name: 'Deep Learning', summary: 'Neurons, gradients & convolution', groups: deepLearningGroups },
+  { id: 'computer-vision', name: 'Computer Vision', summary: 'Pixels, filters & object detection', groups: computerVisionGroups },
 ].map((subject) => ({
   ...subject,
   lessons: subject.groups.flatMap((group) => group.lessons.map((lesson) => ({

@@ -1,0 +1,38 @@
+.commit-lanes {
+  display: grid;
+  grid-template-columns: repeat(3, 38px);
+  grid-template-rows: repeat(2, 38px);
+  gap: 32px 46px;
+  justify-content: center;
+  padding: 28px 0;
+  background: var(--section-well);
+  border-radius: 8px;
+}
+.commit-lanes span {
+  display: grid;
+  place-items: center;
+  position: relative;
+  border: 2px solid var(--sage);
+  border-radius: 50%;
+  font-family: 'JetBrains Mono', monospace;
+}
+.commit-main { grid-area: 1 / 2; }
+.commit-work { grid-area: 2 / 2; }
+.commit-merge { grid-area: 2 / 3; }
+.commit-copy { grid-area: 1 / 3; }
+.commit-lanes span:has(small) { border-color: var(--accent); }
+.commit-lanes small { position: absolute; top: calc(100% + 3px); color: var(--accent-strong); font-size: 12px; }
+.commit-lanes span:not(.commit-base)::before, .commit-merge::after {
+  content: '';
+  position: absolute;
+  width: 46px;
+  height: 2px;
+  right: calc(100% + 2px);
+  background: var(--muted);
+}
+.commit-lanes span.commit-work::before, .commit-lanes .commit-merge::after {
+  width: 71px;
+  right: 17px;
+  transform-origin: right;
+  transform: rotate(39.8deg) translateX(-19px);
+}
