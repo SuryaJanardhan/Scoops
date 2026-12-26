@@ -6,6 +6,7 @@
     "./course-data.mjs": "./src/course-data.mjs",
     "./catalog.mjs": "./src/catalog.mjs",
     "./course": "./src/course.tsx",
+    "./code-examples": "./src/code-examples.tsx",
     "./lesson.css": "./src/lesson.css",
     "./flowchart": "./src/flowchart.tsx",
     "./pixel-lab": "./src/pixel-lab.tsx",

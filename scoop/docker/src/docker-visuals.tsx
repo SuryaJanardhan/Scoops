@@ -35,7 +35,7 @@ export function VmVsContainerSvg() {
         </g>
       ))}
       <rect x="312" y="114" width="208" height="26" rx="5" fill="var(--basics-bg)" stroke="var(--basics-border)" strokeWidth="1.5" />
-      <text x="416" y="131" textAnchor="middle" fill="var(--strong)" fontSize="11" fontWeight="600">Docker Engine (Namespaces + cgroups)</text>
+      <text x="416" y="131" textAnchor="middle" fill="var(--strong)" fontSize="10.2" fontWeight="600">Docker Engine · NS + cgroups</text>
       <rect x="312" y="144" width="208" height="26" rx="5" fill="var(--surface)" stroke="var(--sage)" strokeWidth="1.5" />
       <text x="416" y="161" textAnchor="middle" fill="var(--sage)" fontSize="11" fontWeight="700">1 Shared Host Linux Kernel</text>
       <text x="416" y="190" textAnchor="middle" fill="var(--sage)" fontSize="10.5" fontWeight="600">Lightweight · Starts in milliseconds</text>

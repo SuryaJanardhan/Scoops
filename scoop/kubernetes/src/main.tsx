@@ -1,12 +1,17 @@
 import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
+import { CodeExamples } from '@scoops/core/code-examples'
 import { K8sReconcileVisual, K8sServiceVisual } from './k8s-visuals'
+import { k8sSnippets } from './snippets'
+
+const visuals = {
+  'k8s-architecture': <K8sReconcileVisual />,
+  'deployments-rollouts': <K8sReconcileVisual />,
+  'services-ingress': <K8sServiceVisual />,
+  'ingress-routing': <K8sServiceVisual />,
+} as Record<string, React.ReactNode>
 
 createRoot(document.getElementById('root')!).render(<Course id="kubernetes" custom={(lesson) => {
-  if (lesson.id === 'k8s-architecture' || lesson.id === 'deployments-rollouts') {
-    return { body: <Reading lesson={lesson} visual={<K8sReconcileVisual />} /> }
-  }
-  if (lesson.id === 'services-ingress' || lesson.id === 'ingress-routing') {
-    return { body: <Reading lesson={lesson} visual={<K8sServiceVisual />} /> }
-  }
+  const code = k8sSnippets[lesson.id]
+  return { body: <><Reading lesson={lesson} visual={visuals[lesson.id]} />{code && <CodeExamples items={code} />}</> }
 }} />)
