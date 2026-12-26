@@ -15,15 +15,30 @@ export function MasteryCheck({ questions }: { questions: readonly Question[] }) 
   const [answers, setAnswers] = useState<Record<number, number>>({})
   return <section id="mastery-check" className="lesson-section mastery" aria-labelledby="mastery-title">
     <h2 id="mastery-title">Mastery Check</h2>
-    {questions.map(({ title, options, answer, reason, interview }, index) => <fieldset key={title} className="question">
-      <legend>{index + 1}. {title}</legend>
-      {interview && <p className="interview-label">Interview Question</p>}
-      {options.map((option, position) => <label key={option} className={answers[index] === position ? 'selected-answer' : undefined}>
-        <input type="radio" name={`question-${index}`} checked={answers[index] === position} onChange={() => setAnswers((current) => ({ ...current, [index]: position }))} />
-        {option}
-      </label>)}
-      <p className="answer-feedback" role="status">{answers[index] !== undefined && <><strong>{answers[index] === answer ? 'Correct. ' : `Answer: ${options[answer]}. `}</strong>{reason}</>}</p>
-    </fieldset>)}
+    {questions.map(({ title, options, answer, reason, interview }, index) => {
+      const picked = answers[index]
+      const answered = picked !== undefined
+      const isRight = picked === answer
+      return <div key={title} className="question" role="radiogroup" aria-labelledby={`q-title-${index}`}>
+        <div className="question-head">
+          <span className="question-num">Q{index + 1}</span>
+          {interview && <span className="interview-badge">Interview</span>}
+        </div>
+        <p id={`q-title-${index}`} className="question-title">{title}</p>
+        <div className="question-options">
+          {options.map((option, position) => {
+            const state = !answered ? 'idle' : position === picked ? (isRight ? 'correct' : 'wrong') : (!isRight && position === answer ? 'reveal' : 'dim')
+            return <label key={option} className="question-option" data-state={state}>
+              <input type="radio" name={`question-${index}`} checked={picked === position} onChange={() => setAnswers((current) => ({ ...current, [index]: position }))} />
+              <span>{option}</span>
+            </label>
+          })}
+        </div>
+        {answered && <p className="answer-feedback" data-correct={isRight} role="status">
+          <strong>{isRight ? 'Correct.' : 'Not quite.'}</strong> {!isRight && <>Correct answer: <em>{options[answer]}</em>. </>}{reason}
+        </p>}
+      </div>
+    })}
   </section>
 }
 
