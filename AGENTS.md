@@ -1,6 +1,6 @@
 # Agent Context & Handoff Guide (`Scoops`)
 
-If you are an AI agent picking up work in this repository, read [`MASTER_PLAN.md`](./MASTER_PLAN.md) first. It contains the full architecture, curriculum, UI/UX specification, and Cloudflare Pages deployment design.
+If you are an AI agent picking up work in this repository, read [`MASTER_PLAN.md`](./MASTER_PLAN.md) first. It contains the full architecture, curriculum, UI/UX specification, interactive add-ons, and Cloudflare Pages deployment design.
 
 ## Key Non-Negotiable Rules
 
@@ -10,11 +10,17 @@ If you are an AI agent picking up work in this repository, read [`MASTER_PLAN.md
    - `portal/` builds the root `/` hub.
    - `scripts/build-pages.mjs` combines `portal/` and all subject builds into a single `dist/` for **Cloudflare Pages** deployment under one domain.
 3. **Shared UI & Progress Store (`packages/core/`):**
-   - All subjects share the synchronized 3-zone workbench UI (responsive for Desktop & Mobile).
-   - Progress is tracked at the leaf (sub-subtopic) level in `localStorage` (`scoops_progress_v1`) and **auto-rolls up** to subtopics, topics, and subjects.
-4. **Visual-First + Story-Oriented Content:**
-   - Never write dry walls of text. Every sub-subtopic must pair interactive 2D/3D visuals with story-driven intuition and formal technical definitions ("visuals justify theory, theory justifies visuals").
+   - Synchronized 3-zone workbench UI (responsive for Desktop & Mobile), zero UI compromise.
+   - Global search (`Ctrl+K`) must sit cleanly on the **left or right**, never center-top.
+   - Tables must always be rendered as **proper UI tables**; keep math **abstract and intuitive** unless strictly needed.
+   - Progress is tracked at the leaf (sub-subtopic) level in `localStorage` (`scoops_progress_v1`) and **auto-rolls up** to subtopics, topics, and subjects. (No bookmark flag or JSON export/import needed.)
+4. **Required Subtopic Add-Ons:**
+   - **Every subtopic** ends with **exactly 3 MCQs** (3 options each, 1 correct answer, very short explanation reason; 1 interview question + 2 general concept questions).
+   - **SQL (`/sql`)** includes an in-browser `sql.js` runner backed by a small 2–3 table dataset with **2 inline practice questions per subtopic** right in the page flow.
+   - **DSA (`/dsa`)** tags relevant **LeetCode problems** per subtopic.
+5. **Visual-First + Original Readable Theory:**
+   - Never copy-paste dry textbook matter. Pair interactive 2D/3D visuals with original, story-oriented intuition and formal technical definitions ("visuals justify theory, theory justifies visuals").
 
 ## Current Status
-- **Phase 0 (Planning):** Complete. `MASTER_PLAN.md` is committed.
-- **Next:** Begin Phase 1 once the user confirms optional features / curriculum adjustments.
+- **Phase 0 (Planning):** Complete (`MASTER_PLAN.md` updated to v2).
+- **Next:** Awaiting user's final confirmation on the syllabus to begin Phase 1.

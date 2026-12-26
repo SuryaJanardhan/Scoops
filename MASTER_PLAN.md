@@ -1,145 +1,192 @@
-# Scoops Learning Platform — Master Plan & Project Context
+# Scoops Learning Platform — Master Plan v2 (Approved Scope)
 
-> **Status:** Planning Complete (Phase 0). Awaiting user confirmation on curriculum tweaks & optional features before starting Phase 1 implementation.
+> **Status:** Updated per user feedback (Phase 0). Ready for final syllabus review before Phase 1 implementation.
 
 ---
 
-## 1. Core Vision & User Requirements
+## 1. Core Vision & Non-Negotiable Rules
 
-- **Goal:** Build a visual-first, story-oriented CS learning platform for 5 core subjects:
+- **Subjects (5 Initial Folders):**
   1. **Operating Systems** (`/os`)
   2. **Computer Networks** (`/cn`)
   3. **DBMS** (`/dbms`)
   4. **SQL** (`/sql`)
   5. **Data Structures & Algorithms** (`/dsa`)
-  *(Extensible: additional subjects may be added later as new folders.)*
-- **Deployment Target:** **Cloudflare Pages** under a single domain (e.g., `www.learning.com`), where each subject is served via path-based routing (`/os`, `/cn`, `/dbms`, `/sql`, `/dsa`) and `/` is a unified learning hub.
-- **Content & Pedagogy:**
-  - **Beginner → Expert** coverage: detailed enough for University CS & SDE/Tech Interviews, without unnecessary textbook bloat.
-  - **Story-oriented narrative + Formal Technical Definitions**: engaging, readable explanations connecting concepts like a story, paired with exact technical definitions for every topic, subtopic, and sub-subtopic.
-  - **Visual-First Philosophy**: *"Visuals justify the theory, and theory justifies the visuals."* Inspired by `https://os-visualized.com/#/what-is-an-os/1`, using a **mix of 2D interactive steppers and 3D isometric scenes** where helpful.
-- **UI/UX:**
-  - Neat, clean, distraction-free, and **fully responsive** for both **Desktop** and **Mobile**.
-  - Easy navigation, clear visibility, light/dark theme toggle, and `Ctrl+K` search.
-- **Progress Tracking:**
-  - Hierarchical index (**Topic → Subtopic → Sub-subtopic**) with checkboxes at the leaf (sub-subtopic) level.
-  - **Auto-rollup:** When all sub-subtopics under a subtopic are checked, the parent subtopic auto-checks (and same up to Topic & Subject). Partial completion displays `completed/total` + progress bar.
-  - **Browser Persistence:** Saved in `localStorage` (shared across `/`, `/os`, `/cn`, `/dbms`, `/sql`, `/dsa` since all live under the same domain).
+  *(Extensible: new subjects can be added later as separate folders.)*
+- **Deployment:** Single **Cloudflare Pages** deployment under one domain (e.g., `www.learning.com`), serving `/` (hub) and `/os`, `/cn`, `/dbms`, `/sql`, `/dsa`.
+- **Pedagogy & Writing Style:**
+  - **Beginner → Expert** (University CS + SDE Interview ready, without textbook bloat).
+  - **Original, readable, story-oriented theory** + crisp **Formal Technical Definitions** (*never copy-pasted textbook walls*). Note: Core theory writing/polishing is treated with utmost care as a dedicated final pass alongside visuals.
+  - **Visual-First:** *"Visuals justify the theory, and theory justifies the visuals."* Mix of **2D interactive steppers** and **3D isometric scenes** (Three.js) where helpful.
+- **Strict UI & Formatting Standards:**
+  - **Zero UI compromise:** Neat, clean, responsive on both **Desktop** and **Mobile**.
+  - **Tables:** Whenever tabular data, comparisons, schedules, or truth tables are needed, **always render proper UI tables**—never ambiguous prose or ASCII lists.
+  - **Math:** Keep math **abstract and intuitive**; only include formulas when strictly necessary, never deep/heavy proofs.
+  - **Search (`Ctrl+K`):** Placed cleanly on the **left or right** (sidebar or right utility cluster)—**never** as a center-top search bar.
 
 ---
 
 ## 2. Repository & Cloudflare Pages Architecture
 
-- **Tech Stack:** React + Vite + TypeScript + Tailwind CSS (with SVG/Canvas for 2D steppers and Three.js / React Three Fiber where 3D isometric scenes add clarity).
-- **Monorepo Layout** (preserving existing `Backend/`, `Docker/`, `GenAI/`, etc. in `Scoops/`):
-
 ```text
 Scoops/
-├── AGENTS.md                  # Agent handoff & architecture rules
-├── MASTER_PLAN.md             # This file (full context & curriculum)
+├── AGENTS.md                  # Agent handoff & non-negotiable rules
+├── MASTER_PLAN.md             # This file (full context, UI spec & syllabus)
 ├── packages/
-│   └── core/                  # Shared workbench UI, sidebar index, localStorage progress store,
-│                              # Ctrl+K search, stepper controls, 2D/3D visual primitives
+│   └── core/                  # Shared workbench UI, sidebar index, localStorage progress,
+│                              # search, stepper, MCQ widget, 2D/3D visual primitives
 ├── portal/                    # Root hub at "/" (links to all 5 subjects + overall progress)
-├── os/                        # Operating Systems  -> builds to dist/os/
-├── cn/                        # Computer Networks  -> builds to dist/cn/
-├── dbms/                      # DBMS               -> builds to dist/dbms/
-├── sql/                       # SQL                -> builds to dist/sql/
-├── dsa/                       # DSA                -> builds to dist/dsa/
+├── os/                        # Operating Systems  -> dist/os/
+├── cn/                        # Computer Networks  -> dist/cn/
+├── dbms/                      # DBMS               -> dist/dbms/
+├── sql/                       # SQL                -> dist/sql/
+├── dsa/                       # DSA                -> dist/dsa/
 ├── scripts/
-│   └── build-pages.mjs        # Builds portal + all subjects into unified dist/ + SPA redirects
-└── package.json               # Workspace root
+│   └── build-pages.mjs        # Builds portal + all subjects into unified dist/ + _redirects
+└── package.json               # React + Vite + TypeScript + Tailwind workspace
 ```
 
-### Cloudflare Pages Routing
-- Each subject has its own directory and `vite.config.ts` with `base: '/<subject>/'` (e.g., `/os/`, `/cn/`, `/dbms/`, `/sql/`, `/dsa/`).
-- `scripts/build-pages.mjs` builds `portal/` into `dist/` and each subject into `dist/<subject>/`.
-- `dist/_redirects` handles SPA deep-link fallbacks per subpath (e.g., `/os/* /os/index.html 200`).
-- **Adding a new subject:** Create `<new-subject>/`, configure `base: '/<new-subject>/'`, register it in `portal/` and `scripts/build-pages.mjs`.
+- Existing repo folders (`Backend/`, `Docker/`, `GenAI/`, `Redis/`, `mongoDB/`, `oops/`, `openCV/`, `rabbitmq/`, `Typescript/`, `mcp/`, `git-cheat-sheet.pdf`) remain **untouched**.
+- Shared origin means `localStorage` progress (`scoops_progress_v1`) is shared seamlessly across `/`, `/os`, `/cn`, `/dbms`, `/sql`, and `/dsa`.
 
 ---
 
-## 3. UI/UX & Responsive Workbench Spec
+## 3. UI/UX & Interactive Features
 
 ### Desktop (3-Zone Synchronized Workbench)
-1. **Top Navigation Bar:** Hub icon (`/`), Subject Switcher pills (`OS`, `CN`, `DBMS`, `SQL`, `DSA`), `Ctrl+K` Search, Subject Progress Pill (`14 / 52`), Light/Dark theme toggle.
-2. **Left Collapsible Index Sidebar:** Hierarchical tree (`Topic → Subtopic → Sub-subtopic`) with tri-state checkboxes (unchecked / partial `2/5` / auto-checked), plus filter tabs (`All`, `Incomplete`, `Bookmarked`).
-3. **Split Main Stage:**
-   - **Visual Stage (60%):** Interactive 2D SVG/Canvas or 3D Isometric scene with `Play/Pause (Space)`, `Prev (←)`, `Next (→)`, `Replay (R)`, Speed (`0.5x`, `1x`, `2x`), and interactive controls.
-   - **Synchronized Story & Definition Rail (40%):** Step indicator (`Step 2 of 6`) synced 1-to-1 with the visual frame, **Story Intuition**, **Formal Technical Definition**, and collapsible **Code / Formula / Interview Tip**.
+- **Top Bar:** Hub link (`/`), Subject Switcher pills (`OS`, `CN`, `DBMS`, `SQL`, `DSA`), Progress Pill, Theme Toggle, and compact Search trigger (`Ctrl+K`) positioned on the **right** (or inside the left sidebar).
+- **Left Collapsible Index Sidebar:** Hierarchical **Topic → Subtopic → Sub-subtopic** tree with **tri-state checkboxes** (Unchecked / Partial `2/4` / Auto-checked when all children complete).
+- **Split Main Stage:**
+  - **Visual Stage (60%):** Interactive 2D SVG/Canvas or 3D Isometric scene with `Play/Pause (Space)`, `Prev (←)`, `Next (→)`, `Replay (R)`, Speed (`0.5x`, `1x`, `2x`), and interactive controls.
+  - **Synchronized Story & Theory Rail (40%):** Step indicator (`Step 2 of 6`), **Story Intuition**, **Formal Technical Definition**, and proper **UI Tables** / code snippets.
 
 ### Mobile
-- Sticky compact header + slide-over **Index Drawer** (full checkbox tree & progress).
-- **Vertical Stack:** Visual Stage pinned cleanly at top with thumb-friendly `Prev / Play / Next` bar + scrollable Story & Definition cards below.
+- Sticky compact header + slide-over **Index Drawer** (with full checkbox tree).
+- Stacked layout: Visual Stage pinned cleanly at top with thumb-friendly controls + scrollable Story/Theory cards below.
+
+### Required Interactive Add-Ons
+1. **Fixed 3-MCQ Mastery Check (End of Every Subtopic):**
+   - **Exactly 3 MCQs** per subtopic.
+   - **Exactly 3 options** per question, **only 1 correct answer**.
+   - **1 Interview Question + 2 Generalized Concept Questions** covering the subtopic.
+   - Selecting an answer reveals a **very short, crisp reason** explaining why the correct answer is right.
+2. **In-Browser SQL Runner (`sql.js` WASM) in `/sql`:**
+   - Uses a **very small, shared 2–3 table dataset** (e.g., `employees`, `departments`, `orders`).
+   - **2 inline SQL practice questions per subtopic**, embedded directly in the page flow (2 compact interactive boxes: query editor + live result table), **not** a separate heavy page.
+3. **LeetCode Problem Tags in `/dsa`:**
+   - Each DSA subtopic displays **tagged LeetCode practice problems** (Title, Difficulty badge, and link) for hands-on follow-up.
+4. **Excluded Features (Per User):**
+   - No "Needs Review" bookmark flag.
+   - No JSON progress export/import.
 
 ---
 
-## 4. Hierarchical Progress Schema (`localStorage`)
+## 4. Complete Syllabus (Topic → Subtopic → Sub-subtopic)
 
-- Key: `scoops_progress_v1`
-- Stores leaf completion IDs (e.g., `os/foundations/what-is-an-os/dual-mode`) and optional bookmarks.
-- Pure helper functions compute parent subtopic, topic, subject, and global completion counts & boolean `isComplete` states automatically.
-
----
-
-## 5. Content & Visualization Formula (Per Sub-Subtopic)
-
-1. **The Story Hook:** Real-world analogy introducing the problem before jargon.
-2. **Step-by-Step Visual Walkthrough:** Animated state transitions synchronized with the explanation rail.
-3. **Technical Definition & Mechanics:** Exact CS terminology, formulas, and trade-offs.
-4. **Interactive Sandbox** (where applicable): Tweak parameters and watch the visual react live.
-
----
-
-## 6. Complete 5-Subject Curriculum & Visualization Index
-
-### 1. Operating Systems (`/os`)
-- **01. Foundations:** What is an OS? (3D Isometric: Apps ↔ OS ↔ Hardware) · Hardware & Interrupts (Interrupt vector & trap cycle) · Dual-Mode Execution (Privilege rings & syscall gate) · OS Architectures (Monolithic vs Microkernel vs Hybrid)
-- **02. Processes & Threads:** Process & PCB (Memory layout + PCB inspector) · Process States & Context Switch (5-state diagram + register save/restore) · Process Creation (`fork`, `exec`, `wait`, CoW) · Threads vs Processes & Multithreading Models
-- **03. CPU Scheduling:** Scheduling Metrics · FCFS, SJF & SRTF (Interactive Gantt simulator) · Round Robin & Priority Scheduling (Quantum slider) · MLFQ (Multi-tier demotion & boost)
-- **04. Concurrency & Deadlocks:** Race Conditions & Critical Section · Mutexes, Spinlocks & Semaphores · Classic Problems (Producer-Consumer, Readers-Writers, Dining Philosophers) · Deadlocks & Banker's Algorithm (RAG cycle detector + safe-sequence stepper)
-- **05. Memory Management:** Address Spaces & Fragmentation (First/Best/Worst fit) · Paging & Address Translation (3D Isometric MMU → Page Table → Physical Frame) · TLB & Multi-Level Page Tables · Page Replacement & Thrashing (FIFO, LRU, Optimal, Clock + Working Set)
-- **06. Storage, I/O & File Systems:** Disk Scheduling (FCFS, SSTF, SCAN, C-SCAN arm sweep) · File System Internals (Inodes, direct/indirect blocks) · Crash Consistency & Journaling (WAL replay)
-- **07. Virtualization & Containers:** VMs vs Containers (Hypervisor vs Namespaces & cgroups)
-
-### 2. Computer Networks (`/cn`)
-- **01. Network Foundations:** Circuit vs Packet Switching · OSI & TCP/IP Models (3D Isometric encapsulation/decapsulation) · Delay, Loss & Throughput
-- **02. Data Link & Local Networks:** Framing, CRC & MAC (CSMA/CD vs CSMA/CA) · Switches, VLANs & ARP (MAC learning & ARP broadcast)
-- **03. Network Layer (IP & Routing):** IPv4, CIDR & Subnetting (Interactive bitmask splitter) · IPv6 & NAT · Routing Algorithms (Dijkstra & Bellman-Ford stepper) · BGP & Autonomous Systems
-- **04. Transport Layer:** UDP vs TCP · TCP 3-Way Handshake & Teardown · Sliding Window & Flow Control · Congestion Control (Live `cwnd` sawtooth: Slow Start, AIMD, Fast Retransmit)
-- **05. Application Layer & Security:** DNS Resolution (Root → TLD → Authoritative) · HTTP/1.1, HTTP/2 & HTTP/3 (QUIC) · TLS 1.3 Handshake & HTTPS · Firewalls, Load Balancers & CDNs
-
-### 3. DBMS (`/dbms`)
-- **01. Foundations & Architecture:** File Systems vs DBMS · Three-Schema Architecture & Data Independence
-- **02. Data Modeling & Relational Algebra:** ER & Enhanced ER Diagrams · Relational Algebra ($\sigma, \pi, \bowtie, \cup, -$)
-- **03. Schema Design & Normalization:** Functional Dependencies & Keys · Normal Forms (1NF → 2NF → 3NF → BCNF)
-- **04. Storage, Indexing & Query Processing:** Slotted Pages & Buffer Pool · B-Trees & B+ Trees (Interactive Insert/Delete/Split/Scan) · Static & Extendible Hashing · Query Execution & Join Algorithms
-- **05. Transactions & Concurrency Control:** ACID Properties · Serializability & Precedence Graphs · Locking (2PL, Strict 2PL, Deadlocks) · Isolation Levels & MVCC
-- **06. Crash Recovery:** Steal/No-Force & WAL · ARIES Recovery (Analysis → Redo → Undo)
-
-### 4. SQL (`/sql`)
-- **01. SQL Foundations:** DDL, DML, DCL, TCL · Order of Execution (`FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY`)
-- **02. Querying & Filtering:** `SELECT`, `WHERE`, `NULL` Three-Valued Logic · Sorting, `LIMIT`/`OFFSET` & Keyset Pagination
-- **03. Joins & Set Operations:** `INNER`, `LEFT`, `RIGHT`, `FULL`, `CROSS`, `SELF` Joins (Venn + row-matching matrix) · `UNION`, `UNION ALL`, `INTERSECT`, `EXCEPT`
-- **04. Aggregations & Grouping:** `GROUP BY` & `HAVING` (Bucket-sorting animation)
-- **05. Subqueries, CTEs & Window Functions:** Correlated vs Non-Correlated Subqueries · CTEs & Recursive CTEs · Window Functions (`OVER`, `PARTITION BY`, `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `LAG`/`LEAD`)
-- **06. Performance & Real-World Patterns:** Indexes & `EXPLAIN` Plans · Views, Materialized Views, Triggers & Transactions
-
-### 5. Data Structures & Algorithms (`/dsa`)
-- **01. Foundations:** Time & Space Complexity (Big-O) · Recursion & Call Stack
-- **02. Linear Data Structures:** Arrays, Two Pointers & Sliding Window · Prefix Sums & Kadane's Algorithm · Linked Lists · Stacks, Queues & Monotonic Stack/Queue
-- **03. Trees & Heaps:** Binary Trees & Traversals (DFS/BFS) · BSTs & Balanced Trees (AVL/RB intuition) · Heaps & Priority Queues · Tries
-- **04. Graphs:** Representations, BFS & DFS · Topological Sort & Cycle Detection · Shortest Paths (Dijkstra, Bellman-Ford) · Union-Find (DSU) & MST (Kruskal/Prim)
-- **05. Searching & Sorting:** Binary Search & Binary Search on Answer · Merge Sort, Quick Sort & Counting/Radix Sort
-- **06. Algorithmic Paradigms:** Backtracking · Greedy Algorithms · Dynamic Programming (Memoization vs Tabulation)
+### Subject 1: Operating Systems (`/os`)
+1. **Foundations**
+   - *OS Basics:* What is an OS? · Hardware & Interrupts · Dual-Mode Execution (User vs Kernel) & System Calls
+   - *OS Architectures:* Monolithic vs Microkernel vs Hybrid
+2. **Processes & Threads**
+   - *Process Internals:* What is a Process & Memory Layout · Process Control Block (PCB) · Process States & Context Switching
+   - *Process Lifecycle & IPC:* `fork()`, `exec()`, `wait()` & Zombies/Orphans · Inter-Process Communication (Pipes, Shared Memory, Message Queues)
+   - *Threads:* Threads vs Processes · User vs Kernel Threads & Thread Pools
+3. **CPU Scheduling**
+   - *Non-Preemptive & Preemptive Basics:* Scheduling Metrics (Turnaround, Waiting, Response) · FCFS & Convoy Effect · SJF & SRTF
+   - *Fairness & Multi-Level Queues:* Round Robin & Time Quantum · Priority Scheduling & Starvation/Aging · Multilevel Feedback Queue (MLFQ)
+4. **Concurrency & Deadlocks**
+   - *Synchronization Primitives:* Race Conditions & Critical Section · Mutexes, Spinlocks & Atomic Ops · Semaphores & Condition Variables
+   - *Classic Problems & Deadlocks:* Producer-Consumer & Dining Philosophers · Deadlock Conditions (Coffman) · Prevention, Avoidance (Banker's Algorithm) & Detection
+5. **Memory Management**
+   - *Contiguous Allocation:* Address Spaces & Address Binding · Internal vs External Fragmentation (First/Best/Worst Fit)
+   - *Paging & TLB:* Paging & Page Tables · Translation Lookaside Buffer (TLB) · Multi-Level & Inverted Page Tables
+   - *Virtual Memory:* Demand Paging & Page Faults · Page Replacement (FIFO, OPT, LRU, Clock) · Thrashing & Working Set
+6. **Storage, I/O & File Systems**
+   - *I/O & Disks:* Device Drivers & DMA · Disk Scheduling (FCFS, SSTF, SCAN, C-SCAN) · RAID Levels (0, 1, 5, 10)
+   - *File Systems:* Files, Directories & Inodes · Block Allocation (Contiguous, Linked, Indexed) · Crash Consistency & Journaling (WAL)
+7. **Virtualization & Containers**
+   - *Modern Isolation:* Virtual Machines & Hypervisors (Type 1 vs Type 2) · Containers (Namespaces & cgroups)
 
 ---
 
-## 7. Optional Feature Pitches (Pending User Selection)
+### Subject 2: Computer Networks (`/cn`)
+1. **Network Foundations**
+   - *Core Concepts:* Circuit Switching vs Packet Switching · Network Topologies & Edge/Core
+   - *Layered Models & Metrics:* OSI 7-Layer vs TCP/IP Model · Encapsulation & Decapsulation · Delay, Loss & Throughput
+2. **Data Link & Local Networks**
+   - *Framing & Access:* Framing & Error Detection (Parity, Checksum, CRC) · MAC Addressing & CSMA/CD vs CSMA/CA
+   - *Switching & Resolution:* Switches & MAC Learning Table · VLANs · ARP (Address Resolution Protocol)
+3. **Network Layer (IP & Routing)**
+   - *IP Addressing:* IPv4 Structure & Classless Addressing (CIDR) · Subnetting & VLSM · IPv6 & NAT
+   - *Routing:* Link-State Routing (Dijkstra) · Distance-Vector Routing (Bellman-Ford) · BGP & Autonomous Systems
+4. **Transport Layer**
+   - *UDP & TCP Basics:* Multiplexing/Demultiplexing & Ports · UDP Header & Use Cases · TCP Reliability & 3-Way Handshake / Teardown
+   - *Flow & Congestion Control:* Sliding Window & Flow Control · Congestion Control (Slow Start, AIMD, Fast Retransmit)
+5. **Application Layer & Security**
+   - *Web & Naming:* DNS Resolution (Recursive & Iterative) · HTTP/1.1 vs HTTP/2 vs HTTP/3 (QUIC)
+   - *Security & Edge:* TLS 1.3 Handshake & HTTPS · Firewalls, Load Balancers (L4/L7) & CDNs
 
-1. In-Browser Live SQL Runner (`sql.js` WASM) in `/sql`
-2. "Interview Corner" toggle per subtopic
-3. "Needs Review" bookmark flag in `localStorage`
-4. JSON Progress Export / Import
-5. Global Command Palette (`Ctrl+K`)
-6. Lesson Quick-Check mini-challenges
+---
+
+### Subject 3: DBMS (`/dbms`)
+1. **Foundations & Architecture**
+   - *Why DBMS:* File Systems vs DBMS · Three-Schema Architecture & Data Independence
+2. **Data Modeling & Relational Algebra**
+   - *ER Modeling:* Entities, Attributes & Relationships · Cardinality, Weak Entities & ER-to-Table Mapping
+   - *Relational Model:* Keys (Super, Candidate, Primary, Foreign) & Integrity Constraints · Relational Algebra ($\sigma, \pi, \bowtie, \cup, -$)
+3. **Schema Design & Normalization**
+   - *Dependencies:* Functional Dependencies & Attribute Closure · Update, Insert & Delete Anomalies
+   - *Normal Forms:* 1NF & 2NF · 3NF & BCNF · Lossless Join & Dependency Preservation
+4. **Storage, Indexing & Query Processing**
+   - *Storage Internals:* Slotted Pages & Heap Files · Buffer Pool Management (Pin/Unpin, LRU)
+   - *Indexing:* B-Trees vs B+ Trees (Insert, Split, Scan) · Static & Extendible Hashing
+   - *Query Execution:* Query Lifecycle (Parse → Optimize → Execute) · Join Algorithms (Nested Loop, Hash Join, Sort-Merge)
+5. **Transactions & Concurrency Control**
+   - *Transactions:* ACID Properties · Transaction States & Schedules
+   - *Concurrency:* Conflict Serializability & Precedence Graphs · Two-Phase Locking (2PL & Strict 2PL) & Deadlocks · Isolation Levels & MVCC (Dirty/Non-Repeatable/Phantom Reads)
+6. **Crash Recovery**
+   - *Logging & Recovery:* Steal/No-Force & Write-Ahead Logging (WAL) · Checkpointing & ARIES (Analysis, Redo, Undo)
+
+---
+
+### Subject 4: SQL (`/sql`)
+*(Every subtopic includes 2 inline runnable SQL practice questions on a small 3-table dataset: `employees`, `departments`, `orders`.)*
+1. **SQL Foundations**
+   - *Language & Structure:* DDL, DML, DCL, TCL · SQL Query Order of Execution (`FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY`)
+2. **Querying & Filtering**
+   - *Filtering:* `SELECT`, `DISTINCT`, `WHERE` & Operators · `NULL` & Three-Valued Logic (`IS NULL`, `COALESCE`)
+   - *Sorting & Paging:* `ORDER BY`, `LIMIT`/`OFFSET` · Keyset (Cursor) Pagination
+3. **Joins & Set Operations**
+   - *Joins:* `INNER JOIN` & `CROSS JOIN` · `LEFT`, `RIGHT` & `FULL OUTER JOIN` · `SELF JOIN`
+   - *Set Operations:* `UNION` vs `UNION ALL` · `INTERSECT` & `EXCEPT`
+4. **Aggregations & Grouping**
+   - *Aggregates:* Aggregate Functions (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`) · `GROUP BY` & `HAVING` (`WHERE` vs `HAVING`)
+5. **Subqueries, CTEs & Window Functions**
+   - *Subqueries & CTEs:* Scalar, Multi-Row & Correlated Subqueries · CTEs (`WITH`) & Recursive CTEs
+   - *Window Functions:* `OVER()` & `PARTITION BY` · Ranking (`ROW_NUMBER`, `RANK`, `DENSE_RANK`) · Value Functions (`LAG`, `LEAD`, Running Totals)
+6. **Performance & Real-World SQL**
+   - *Optimization & Objects:* Indexes & Reading `EXPLAIN` Plans · Views, Triggers & Transactions (`COMMIT`/`ROLLBACK`)
+
+---
+
+### Subject 5: Data Structures & Algorithms (`/dsa`)
+*(Every subtopic includes tagged LeetCode practice problems.)*
+1. **Foundations**
+   - *Complexity & Recursion:* Time & Space Complexity (Big-O) · Recursion & Call Stack (`LeetCode: 509, 50`)
+2. **Linear Data Structures**
+   - *Arrays & Techniques:* Arrays & Dynamic Arrays · Two Pointers & Sliding Window (`LeetCode: 167, 11, 3, 209`) · Prefix Sums & Kadane's Algorithm (`LeetCode: 560, 53`)
+   - *Linked Lists:* Singly & Doubly Linked Lists · Fast/Slow Pointers & Reversal (`LeetCode: 206, 141, 21`)
+   - *Stacks & Queues:* Stack, Queue & Deque · Monotonic Stack & Monotonic Queue (`LeetCode: 20, 739, 239`)
+3. **Hashing, Trees & Heaps**
+   - *Hashing:* Hash Tables & Collision Handling · Frequency & Two-Sum Patterns (`LeetCode: 1, 49, 128`)
+   - *Trees:* Binary Trees & DFS/BFS Traversals (`LeetCode: 102, 104, 226`) · Binary Search Trees (BST) & AVL/RB Intuition (`LeetCode: 98, 235`)
+   - *Heaps & Tries:* Binary Heaps & Priority Queues (`LeetCode: 215, 347`) · Tries / Prefix Trees (`LeetCode: 208`)
+4. **Graphs**
+   - *Traversals:* Graph Representations, BFS & DFS (`LeetCode: 200, 994`) · Cycle Detection & Topological Sort (`LeetCode: 207, 210`)
+   - *Shortest Paths & Connectivity:* Dijkstra & Bellman-Ford (`LeetCode: 743, 787`) · Union-Find (DSU) & MST (`LeetCode: 684, 1584`)
+5. **Searching & Sorting**
+   - *Searching:* Binary Search & Search on Answer (`LeetCode: 704, 33, 875`)
+   - *Sorting:* Merge Sort & Quick Sort (`LeetCode: 912, 75`) · Counting & Radix Sort
+6. **Algorithmic Paradigms**
+   - *Greedy & Backtracking:* Greedy Interval & Choice Patterns (`LeetCode: 56, 435`) · Backtracking Decision Trees (`LeetCode: 78, 46, 51`)
+   - *Dynamic Programming:* 1D DP (Memoization vs Tabulation) (`LeetCode: 70, 198, 322`) · 2D DP (Knapsack, LCS, Grid Paths) (`LeetCode: 62, 1143, 416`)
