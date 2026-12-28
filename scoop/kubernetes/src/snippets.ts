@@ -152,7 +152,7 @@ stringData:
     {
       label: 'shell · Create & inspect',
       code: `kubectl create configmap api-config --from-literal=LOG_LEVEL=info
-kubectl get secret api-secret -o yaml   # base64 encoded — NOT encrypted!`,
+kubectl get secret api-secret -o yaml   # base64 encoded: NOT encrypted!`,
     },
   ],
   'requests-limits-hpa': [

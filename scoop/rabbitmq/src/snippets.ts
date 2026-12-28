@@ -74,7 +74,7 @@ await ch.assertQueue('emails', {
     'INSERT INTO processed_events (id) VALUES ($1) ON CONFLICT DO NOTHING',
     [event.eventId]
   )
-  if (inserted.rowCount === 0) return // duplicate delivery — safely skip!
+  if (inserted.rowCount === 0) return // duplicate delivery: safely skip!
 
   await chargeInvoice(event.orderId)
 }`,

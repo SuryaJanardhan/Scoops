@@ -3,7 +3,7 @@ import { useState } from 'react'
 export function K8sReconcileVisual() {
   const [state, setState] = useState<'steady' | 'crash' | 'scale'>('crash')
   const info = {
-    steady: { desired: 3, live: 3, action: 'In sync — controller sleeps until next event', pods: ['ok', 'ok', 'ok'] },
+    steady: { desired: 3, live: 3, action: 'In sync: controller sleeps until next event', pods: ['ok', 'ok', 'ok'] },
     crash: { desired: 3, live: 2, action: 'Drift detected (2 < 3) → schedules Pod #4!', pods: ['ok', 'ok', 'dead', 'new'] },
     scale: { desired: 4, live: 4, action: 'kubectl scale --replicas=4 → 1 new Pod scheduled', pods: ['ok', 'ok', 'ok', 'new'] },
   }[state]

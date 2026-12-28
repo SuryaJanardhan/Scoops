@@ -183,7 +183,7 @@ def level_order(root):
     return out`,
   },
   'binary-search-trees': {
-    time: 'O(h) — O(log n) balanced',
+    time: 'O(h): O(log n) balanced',
     space: 'O(h)',
     invariant: 'Pass (low, high) bounds down: checking only immediate children misses deeper violations.',
     code: `def is_valid_bst(node, low=float('-inf'), high=float('inf')):

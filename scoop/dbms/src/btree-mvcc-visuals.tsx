@@ -36,7 +36,7 @@ export function BPlusVisual({ inserted }: { inserted: number }) {
     <dl className="viz-hud">
       <div><dt>Inserted Key</dt><dd>{inserted}</dd></div>
       <div><dt>Leaf Count</dt><dd>{leaves.length}</dd></div>
-      <div><dt>Split Triggered?</dt><dd>{leafSplit || rightSplit ? 'Yes — promoted separator' : 'No — room in leaf'}</dd></div>
+      <div><dt>Split Triggered?</dt><dd>{leafSplit || rightSplit ? 'Yes: promoted separator' : 'No: room in leaf'}</dd></div>
     </dl>
     <p className="viz-note">All actual data records live in the <strong>green leaf level</strong>, chained left-to-right (<code>→</code>) so range scans read sequentially without re-climbing the root.</p>
   </figure>

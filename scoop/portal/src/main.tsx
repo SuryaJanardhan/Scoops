@@ -33,7 +33,7 @@ function Portal() {
         <div className="hero-copy">
           <p className="hero-subject"><span /> Cloves · Visual Computer Science</p>
           <h1 id="hero-title">See how computers work.</h1>
-          <p>Follow a system call, trace a packet, inspect a Git branch graph, or watch a neural network learn — {subjects.length} subjects and {totalLessons} visual lessons built to actually click.</p>
+          <p>Follow a system call, trace a packet, inspect a Git branch graph, or watch a neural network learn across {subjects.length} subjects and {totalLessons} visual lessons built to actually click.</p>
           <div className="hero-actions">
             <a href="/os/" className="primary-action">{completed ? 'Continue Operating Systems' : 'Start Operating Systems'} <ArrowRight size={18} aria-hidden="true" /></a>
             <a href="#subjects" className="text-action">Browse All {subjects.length} Subjects <ArrowDown size={16} aria-hidden="true" /></a>

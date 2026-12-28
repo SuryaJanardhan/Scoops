@@ -93,7 +93,7 @@ export function WindowFrameVisual() {
 
   return <figure className="viz-card">
     <div className="viz-head">
-      <strong>Window Frame Sliding Box — <code>ROWS</code> vs <code>RANGE</code> (Tied Salaries!)</strong>
+      <strong>Window Frame Sliding Box: <code>ROWS</code> vs <code>RANGE</code> (Tied Salaries!)</strong>
       <div className="viz-tabs" role="group" aria-label="Window frame mode">
         {(['ROWS', 'RANGE'] as const).map((m) => (
           <button key={m} type="button" className="viz-tab" aria-pressed={frameMode === m} onClick={() => setFrameMode(m)}>
@@ -116,6 +116,6 @@ export function WindowFrameVisual() {
       <div><dt>Rows in Frame</dt><dd>{includedCount}</dd></div>
       <div><dt>Running SUM</dt><dd>{(runningSum / 1000).toFixed(0)}k</dd></div>
     </dl>
-    <p className="viz-note">Click <strong>Ben</strong> or <strong>Dee</strong> (both 95k). Under <strong>RANGE</strong> (the SQL default), equal sort keys are peers — both 95k rows enter the frame together (sum = 337k). Under <strong>ROWS</strong>, the frame stops strictly at the current row position (Ben = 242k, Dee = 337k).</p>
+    <p className="viz-note">Click <strong>Ben</strong> or <strong>Dee</strong> (both 95k). Under <strong>RANGE</strong> (the SQL default), equal sort keys are peers: both 95k rows enter the frame together (sum = 337k). Under <strong>ROWS</strong>, the frame stops strictly at the current row position (Ben = 242k, Dee = 337k).</p>
   </figure>
 }

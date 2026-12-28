@@ -18,7 +18,7 @@ export function CidrSplitter() {
 
   return <figure className="viz-card">
     <div className="viz-head">
-      <strong>Interactive CIDR Splitter — <code>192.0.2.0/24</code></strong>
+      <strong>Interactive CIDR Splitter: <code>192.0.2.0/24</code></strong>
       <div className="viz-tabs" role="group" aria-label="Subnet prefix length">
         {[24, 25, 26, 27, 28].map((p) => (
           <button key={p} type="button" className="viz-tab" aria-pressed={prefix === p} onClick={() => { setPrefix(p); setSelected(0) }}>

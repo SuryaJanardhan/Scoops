@@ -15,8 +15,8 @@ const PIPELINE_CASES: Record<PipelineCase, {
     stoppedAt: 'Reached handler normally',
     stages: [
       { name: '1. Logger', detail: 'Attaches request ID & starts timer', zone: 'found' },
-      { name: '2. Rate Limiter', detail: '14 / 100 req in window — allowed', zone: 'found' },
-      { name: '3. Auth Middleware', detail: 'Token valid — sets req.user = maya', zone: 'found' },
+      { name: '2. Rate Limiter', detail: '14 / 100 req in window: allowed', zone: 'found' },
+      { name: '3. Auth Middleware', detail: 'Token valid: sets req.user = maya', zone: 'found' },
       { name: '4. Route Handler', detail: 'Queries orders & sends 200 JSON', zone: 'active' },
       { name: '5. Error Handler', detail: 'Skipped (no exception thrown)', zone: 'discard' },
     ],
@@ -28,8 +28,8 @@ const PIPELINE_CASES: Record<PipelineCase, {
     stoppedAt: 'Short-circuited at Auth',
     stages: [
       { name: '1. Logger', detail: 'Attaches request ID & starts timer', zone: 'found' },
-      { name: '2. Rate Limiter', detail: '15 / 100 req in window — allowed', zone: 'found' },
-      { name: '3. Auth Middleware', detail: 'Signature expired — replies 401 without next()', zone: 'mid' },
+      { name: '2. Rate Limiter', detail: '15 / 100 req in window: allowed', zone: 'found' },
+      { name: '3. Auth Middleware', detail: 'Signature expired: replies 401 without next()', zone: 'mid' },
       { name: '4. Route Handler', detail: 'Never executed', zone: 'discard' },
       { name: '5. Error Handler', detail: 'Skipped (handled cleanly by auth)', zone: 'discard' },
     ],
@@ -41,7 +41,7 @@ const PIPELINE_CASES: Record<PipelineCase, {
     stoppedAt: 'Short-circuited at Rate Limiter',
     stages: [
       { name: '1. Logger', detail: 'Attaches request ID & starts timer', zone: 'found' },
-      { name: '2. Rate Limiter', detail: '101 / 100 req — replies 429 + Retry-After', zone: 'mid' },
+      { name: '2. Rate Limiter', detail: '101 / 100 req: replies 429 + Retry-After', zone: 'mid' },
       { name: '3. Auth Middleware', detail: 'Never executed (saves token check cost)', zone: 'discard' },
       { name: '4. Route Handler', detail: 'Never executed', zone: 'discard' },
       { name: '5. Error Handler', detail: 'Skipped', zone: 'discard' },
@@ -54,8 +54,8 @@ const PIPELINE_CASES: Record<PipelineCase, {
     stoppedAt: 'Caught by Error Handler',
     stages: [
       { name: '1. Logger', detail: 'Attaches request ID & starts timer', zone: 'found' },
-      { name: '2. Rate Limiter', detail: '18 / 100 req in window — allowed', zone: 'found' },
-      { name: '3. Auth Middleware', detail: 'Token valid — sets req.user = maya', zone: 'found' },
+      { name: '2. Rate Limiter', detail: '18 / 100 req in window: allowed', zone: 'found' },
+      { name: '3. Auth Middleware', detail: 'Token valid: sets req.user = maya', zone: 'found' },
       { name: '4. Route Handler', detail: 'Throws DB connection timeout error', zone: 'mid' },
       { name: '5. Error Handler', detail: 'Logs stack privately, returns safe 500 JSON', zone: 'active' },
     ],
@@ -109,7 +109,7 @@ export function AuthComparisonVisual() {
         transport: 'Authorization: Bearer header (or HttpOnly cookie)',
         revocation: 'Harder (needs short expiry, refresh flow, or denylist)',
         scaling: 'Stateless (any API node verifies signature locally)',
-        note: 'Stateless JWTs avoid a central lookup per request, but their payload is readable by anyone—never store secrets inside.',
+        note: 'Stateless JWTs avoid a central lookup per request, but their payload is readable by anyone, never store secrets inside.',
       }
 
   return <figure className="viz-card">

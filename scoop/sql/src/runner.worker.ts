@@ -35,7 +35,7 @@ function sameResult(actual: Result | undefined, expected: Result | undefined): {
   const aRows = actual.values.map(norm)
   const eRows = expected.values.map(norm)
   const exact = aRows.every((r, i) => r === eRows[i])
-  if (exact) return { passed: true, message: `PASS — matches expected output (${actual.values.length} ${actual.values.length === 1 ? 'row' : 'rows'}).` }
+  if (exact) return { passed: true, message: `PASS: matches expected output (${actual.values.length} ${actual.values.length === 1 ? 'row' : 'rows'}).` }
   const aSorted = [...aRows].sort()
   const eSorted = [...eRows].sort()
   if (aSorted.every((r, i) => r === eSorted[i])) {

@@ -63,12 +63,12 @@ export function ImageLayerVisual() {
       {/* Layer 4 */}
       <rect x="44" y="64" width="380" height="36" rx="7" fill={mode === 'cache' ? 'var(--note-bg)' : 'var(--basics-bg)'} stroke={mode === 'cache' ? 'var(--accent)' : 'var(--basics-border)'} strokeWidth="1.5" />
       <text x="60" y="80" fill="var(--ochre)" fontSize="10" fontWeight="700">LAYER 3 · COPY . . (READ-ONLY)</text>
-      <text x="60" y="94" fill="var(--strong)" fontSize="11.5" fontWeight="600">{mode === 'cache' ? 'REBUILT — server.js changed (fast)' : 'index.js, config.json'}</text>
+      <text x="60" y="94" fill="var(--strong)" fontSize="11.5" fontWeight="600">{mode === 'cache' ? 'REBUILT: server.js changed (fast)' : 'index.js, config.json'}</text>
 
       {/* Layer 3 */}
       <rect x="44" y="110" width="380" height="36" rx="7" fill="var(--takeaway-bg)" stroke="var(--sage)" strokeWidth="1.5" />
       <text x="60" y="126" fill="var(--sage)" fontSize="10" fontWeight="700">LAYER 2 · RUN npm install (READ-ONLY)</text>
-      <text x="60" y="140" fill="var(--strong)" fontSize="11.5" fontWeight="600">{mode === 'cache' ? 'CACHE HIT — skipped slow download!' : 'node_modules (shared by all containers)'}</text>
+      <text x="60" y="140" fill="var(--strong)" fontSize="11.5" fontWeight="600">{mode === 'cache' ? 'CACHE HIT: skipped slow download!' : 'node_modules (shared by all containers)'}</text>
 
       {/* Layer 2 */}
       <rect x="44" y="156" width="380" height="36" rx="7" fill="var(--takeaway-bg)" stroke="var(--sage)" strokeWidth="1.5" />
@@ -123,7 +123,7 @@ export function LifecycleStateSvg() {
   const meta = {
     '0': { label: 'Clean exit', color: 'var(--sage)', desc: 'Main process (PID 1) finished its job with zero errors.' },
     '1': { label: 'App error', color: 'var(--accent-strong)', desc: 'Uncaught exception, syntax error, or missing env var inside your app.' },
-    '137': { label: 'SIGKILL / OOM', color: 'var(--accent-strong)', desc: '128 + 9: killed abruptly — most often hit a container memory limit.' },
+    '137': { label: 'SIGKILL / OOM', color: 'var(--accent-strong)', desc: '128 + 9: killed abruptly: most often hit a container memory limit.' },
     '143': { label: 'SIGTERM (graceful)', color: 'var(--ochre)', desc: '128 + 15: asked to stop cleanly by docker stop or Kubernetes rollout.' },
   }[code]
   return <figure className="viz-card">
@@ -207,7 +207,7 @@ export function DockerNetworkVisual() {
 
       <rect x="194" y="18" width="348" height="98" rx="10" fill={driver === 'host' ? 'var(--note-bg)' : 'var(--bg)'} stroke={driver === 'user' ? 'var(--sage)' : 'var(--ochre)'} strokeDasharray={driver === 'host' ? '5 4' : undefined} strokeWidth="1.5" />
       <text x="368" y="36" textAnchor="middle" fill={driver === 'user' ? 'var(--sage)' : 'var(--ochre)'} fontSize="10.5" fontWeight="700">
-        {driver === 'user' ? 'User-Defined Bridge (Embedded DNS active)' : driver === 'default' ? 'Default Bridge (No DNS — raw IP only)' : 'No Isolation — Shares Host Network'}
+        {driver === 'user' ? 'User-Defined Bridge (Embedded DNS active)' : driver === 'default' ? 'Default Bridge (No DNS: raw IP only)' : 'No Isolation: Shares Host Network'}
       </text>
       <rect x="216" y="48" width="112" height="48" rx="7" fill="var(--surface)" stroke="var(--accent)" strokeWidth="1.5" />
       <text x="272" y="69" textAnchor="middle" fill="var(--strong)" fontSize="11.5" fontWeight="700">api</text>

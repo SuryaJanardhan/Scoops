@@ -72,7 +72,7 @@ export function DpLcsGrid() {
 
   return <figure className="viz-card">
     <div className="viz-head">
-      <strong>Interactive 2D DP Dependency Grid — LCS(<code>"{wordA}"</code>, <code>"{wordB}"</code>)</strong>
+      <strong>Interactive 2D DP Dependency Grid: LCS(<code>"{wordA}"</code>, <code>"{wordB}"</code>)</strong>
     </div>
     <div style={{ overflowX: 'auto' }}>
       <table className="dp-grid">

@@ -11,7 +11,7 @@ const RAG_STAGES: Record<RagStage, {
 }> = {
   ingest: {
     label: '1. Ingest & Embed',
-    queryState: 'Offline indexing — no user query yet',
+    queryState: 'Offline indexing: no user query yet',
     chunks: [
       { id: 'Chunk A', text: 'Refund policy: full refund within 30 days of delivery.', score: 'vec [0.14, 0.82, -0.31]', zone: 'active' },
       { id: 'Chunk B', text: 'Shipping guide: express orders arrive in 2 business days.', score: 'vec [-0.42, 0.19, 0.77]', zone: 'active' },
@@ -154,7 +154,7 @@ const TEMP_DATA: Record<TempKey, {
   greedy: {
     label: 'temp = 0.0 (Greedy)',
     temp: '0.0',
-    behavior: 'Deterministic — always picks the single highest-probability token',
+    behavior: 'Deterministic: always picks the single highest-probability token',
     topPNote: 'Ideal for JSON extraction, classification, and factual lookups.',
     tokens: [
       { word: 'Paris', prob: 100, zone: 'found' },
@@ -166,7 +166,7 @@ const TEMP_DATA: Record<TempKey, {
   balanced: {
     label: 'temp = 0.7 (Balanced)',
     temp: '0.7',
-    behavior: 'Natural variety — favors likely answers while allowing subtle phrasing shifts',
+    behavior: 'Natural variety: favors likely answers while allowing subtle phrasing shifts',
     topPNote: 'Great default for chat assistants, summaries, and explanations.',
     tokens: [
       { word: 'Paris', prob: 72, zone: 'found' },
@@ -178,7 +178,7 @@ const TEMP_DATA: Record<TempKey, {
   creative: {
     label: 'temp = 1.4 (Creative)',
     temp: '1.4',
-    behavior: 'Flattened distribution — rare, surprising tokens gain real chance of selection',
+    behavior: 'Flattened distribution: rare, surprising tokens gain real chance of selection',
     topPNote: 'Fun for brainstorming, risky for factual answers or strict schemas.',
     tokens: [
       { word: 'Paris', prob: 38, zone: 'found' },

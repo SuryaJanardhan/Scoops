@@ -3,11 +3,11 @@ import { lessonHref, subjects } from '../packages/core/src/catalog.mjs'
 import { build } from 'vite'
 import tailwind from '@tailwindcss/vite'
 
-const faviconTag = '<link rel="icon" type="image/png" href="/cloves-icon.png">'
+const faviconTag = '<link rel="icon" type="image/png" href="/cloves-icon.png">\n    <link rel="apple-touch-icon" href="/cloves-icon.png">'
 
 await build({ root: 'portal', base: '/', plugins: [tailwind()], build: { outDir: '../dist', emptyOutDir: true } })
 const portalHtml = await readFile('dist/index.html', 'utf8')
-await writeFile('dist/index.html', portalHtml.replace(/<title>.*?<\/title>/, `<title>Cloves — Visual Computer Science</title>\n    ${faviconTag}`))
+await writeFile('dist/index.html', portalHtml.replace(/<title>.*?<\/title>/, `<title>Cloves: Visual Computer Science</title>\n    ${faviconTag}`))
 
 for (const subject of subjects) {
   await build({

@@ -32,7 +32,7 @@ export function DeadlockGraph() {
         <line x1="355" y1="96" x2="428" y2="68" stroke="var(--sage)" strokeWidth="1.5" markerEnd="url(#arr-ok)" />
       </> : <>
         <line x1="396" y1="46" x2="168" y2="46" stroke="var(--sage)" strokeWidth="2" markerEnd="url(#arr-ok)" />
-        <text x="280" y="36" textAnchor="middle" fill="var(--sage)" fontSize="11" fontWeight="600">Both request X before Y — B waits for A (no cycle)</text>
+        <text x="280" y="36" textAnchor="middle" fill="var(--sage)" fontSize="11" fontWeight="600">Both request X before Y: B waits for A (no cycle)</text>
         <line x1="205" y1="96" x2="132" y2="68" stroke="var(--sage)" strokeWidth="1.5" markerEnd="url(#arr-ok)" />
         <line x1="315" y1="96" x2="160" y2="68" stroke="var(--sage)" strokeWidth="1.5" markerEnd="url(#arr-ok)" />
       </>}
@@ -45,8 +45,8 @@ export function DeadlockGraph() {
 }
 
 const diskPaths = {
-  FCFS: { seq: [50, 90, 66, 18], dist: 40 + 24 + 48, note: 'Serves in arrival order — swings back and forth across the platter.' },
-  SSTF: { seq: [50, 66, 90, 18], dist: 16 + 24 + 72, note: 'Picks closest request next — low average seek, but can starve far tracks.' },
+  FCFS: { seq: [50, 90, 66, 18], dist: 40 + 24 + 48, note: 'Serves in arrival order: swings back and forth across the platter.' },
+  SSTF: { seq: [50, 66, 90, 18], dist: 16 + 24 + 72, note: 'Picks closest request next: low average seek, but can starve far tracks.' },
   SCAN: { seq: [50, 66, 90, 99, 18], dist: 49 + 81, note: 'Elevator sweep: moves to end (99), reverses, serves everything on return.' },
   'C-SCAN': { seq: [50, 66, 90, 99, 0, 18], dist: 49 + 99 + 18, note: 'Sweeps one way only and wraps to 0 for more uniform wait times.' },
 } as const

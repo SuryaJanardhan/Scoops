@@ -61,10 +61,10 @@ Untracked brand-new files are ignored by plain git stash. If you created a new f
 ? What happens during git rebase main on a feature branch? | Git replays your feature commits on top of main as brand-new commit hashes | Git deletes main and renames the feature branch | Git automatically resolves every conflict without asking | Rewriting parent commits produces new commit IDs along a linear line.
 ? Why should you avoid rebasing commits that have already been pushed to a shared branch like main? | It rewrites commit hashes and breaks history for teammates who pulled them | Git physically forbids rebasing more than two commits | Rebasing deletes every tag in the repository | Changing shared history forces collaborators into messy duplicate merges.
 ### git-merge-conflicts | Fast-Forward, 3-Way Merge & Conflicts
-Imagine two writers editing separate copies of a chapter. If the first writer stopped making changes after lending you the copy, handing yours back just updates the master copy with zero fuss. If both writers kept editing different paragraphs—or the exact same sentence—you need to combine both sets of changes carefully.
+Imagine two writers editing separate copies of a chapter. If the first writer stopped making changes after lending you the copy, handing yours back just updates the master copy with zero fuss. If both writers kept editing different paragraphs (or the exact same sentence) you need to combine both sets of changes carefully.
 Merging combines two branch histories. A fast-forward merge happens when the target branch has not moved, so Git simply advances the pointer with no extra commit. A 3-way merge compares both branch tips against their common ancestor and creates a merge commit; a conflict happens when both branches changed the same lines differently.
 Inspect the table below to compare fast-forward merges, clean 3-way merges, and conflicted merges. When a conflict occurs, Git pauses and writes conflict markers (<<<<<<<, =======, >>>>>>>) into the file so you choose the exact final text, run git add to mark it resolved, and finish with git commit.
-Forgetting to run git add after editing out the conflict markers is a classic hang-up. Also double-check you deleted all three marker lines—leaving stray ======= markers inside source code will break your build immediately.
+Forgetting to run git add after editing out the conflict markers is a classic hang-up. Also double-check you deleted all three marker lines, leaving stray ======= markers inside source code will break your build immediately.
 @ table | Comparing merge outcomes in Git | Merge Type | Target Moved? | Extra Merge Commit? | Conflict Possible?
 Fast-forward | No | No (pointer slides) | No
 Clean 3-way merge | Yes (different lines) | Yes (2 parents) | No
@@ -95,10 +95,10 @@ git pull | Yes (merge or rebase) | Yes | Can trigger merge conflicts
 git push | Updates remote ref | No | Rejects if remote moved ahead
 git push --force-with-lease | Overwrites remote ref | No | Aborts if remote has unseen commits
 ### git-undo-reflog | restore, revert, reset Modes & reflog
-Imagine an undo system with three safety levels: putting a draft back on your desk, filing a correction memo on top of a published report, or erasing pages from the binder itself—while a hidden security camera still remembers every page that existed.
+Imagine an undo system with three safety levels: putting a draft back on your desk, filing a correction memo on top of a published report, or erasing pages from the binder itself, while a hidden security camera still remembers every page that existed.
 Git separates safe public undo from local history rewriting. git restore discards unstaged edits (or unstages with --staged). git revert creates a brand-new commit that cancels an earlier commit safely for shared branches. git reset moves HEAD backward in three modes (--soft keeps index and working tree, --mixed unstages into working tree, --hard wipes both). git reflog records every movement of HEAD locally so lost commits can be recovered.
 Trace the three reset modes against git revert in the table below. Only git reset --hard touches your working tree files, which is why it can discard uncommitted work permanently if used carelessly. When you do accidentally reset too far, run git reflog, find the previous commit hash, and run git reset --hard on that hash to bring your branch back.
-Never use git reset --hard to undo commits already shared with teammates, and remember that reflog is strictly local to your machine—it expires old unreachable entries eventually, so recover mistakes right away.
+Never use git reset --hard to undo commits already shared with teammates, and remember that reflog is strictly local to your machine, it expires old unreachable entries eventually, so recover mistakes right away.
 @ table | Which trees each undo command modifies | Command | Moves HEAD? | Updates Index? | Changes Working Tree?
 git reset --soft HEAD~1 | Yes (back 1) | No (kept staged) | No (kept on disk)
 git reset --mixed HEAD~1 | Yes (back 1) | Yes (unstaged) | No (kept on disk)

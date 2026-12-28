@@ -68,10 +68,10 @@ export function ExchangeRouterVisual() {
       </dl>
 
       <p className="viz-note">
-        <strong>How to read this visual:</strong> Producers never send directly to queues—they send to an <strong>Exchange</strong> (the post-office sorter). Solid green lines show queues whose binding rule matched the message’s routing key.{' '}
+        <strong>How to read this visual:</strong> Producers never send directly to queues, they send to an <strong>Exchange</strong> (the post-office sorter). Solid green lines show queues whose binding rule matched the message’s routing key.{' '}
         {exchange === 'direct' && 'Direct needs an EXACT match (e.g. order.paid matches only order.paid).'}
         {exchange === 'fanout' && 'Fanout ignores routing keys completely and broadcasts a copy to EVERY bound queue.'}
-        {exchange === 'topic' && 'Topic uses wildcard patterns — order.* catches order.paid (and order.shipped) while skipping user.signup.'}
+        {exchange === 'topic' && 'Topic uses wildcard patterns: order.* catches order.paid (and order.shipped) while skipping user.signup.'}
       </p>
     </figure>
   )

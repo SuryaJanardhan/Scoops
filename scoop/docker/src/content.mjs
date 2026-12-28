@@ -33,12 +33,12 @@ Remove container | Kept in local image cache | Deleted permanently | Unaffected
 ? You swap an unrelated comment in your app code and notice a 2-minute npm install re-runs on docker build. Which fix solves it? | Split COPY package.json and RUN npm install above COPY . . | Add --privileged to docker build | Rename the Dockerfile to Dockerfile.fast | Ordering stable dependencies earlier preserves the build cache.
 ### dockerfile-build-cache | Dockerfile & Build Cache
 Imagine baking a cake where every step takes time, so you freeze completed steps in order. If you only change the frosting color at the end, you reuse the baked sponge layer instead of starting over from flour and eggs. If you change the flour, every step after it has to be redone.
-A Dockerfile is a plain-text recipe describing how to assemble an image step by step. Docker's build cache reuses any layer whose instruction and input files have not changed since the previous build—and invalidates every step below the first change.
+A Dockerfile is a plain-text recipe describing how to assemble an image step by step. Docker's build cache reuses any layer whose instruction and input files have not changed since the previous build, and invalidates every step below the first change.
 Trace the two builds in the table. When you put COPY package.json and RUN npm install before COPY . ., editing server.js skips the slow dependency install completely and only rebuilds the final copy step. Reversing the order forces Docker to re-download every package every time a single line of code changes.
 Always pair COPY . . with a .dockerignore file excluding node_modules, .git, and local logs. Otherwise, huge or noisy local folders break the cache and bloat the image context.
 @ table | Editing server.js with good vs bad layer order | Layer Order | Dependencies Changed? | Result on Rebuild
-COPY . . then npm install | No (only server.js) | Cache miss — slow npm install re-runs
-COPY package.json, npm install, then COPY . . | No (only server.js) | Cache hit — instant rebuild
+COPY . . then npm install | No (only server.js) | Cache miss: slow npm install re-runs
+COPY package.json, npm install, then COPY . . | No (only server.js) | Cache hit: instant rebuild
 Edit package.json | Yes | Cache invalidated at COPY package.json
 ### multi-stage-builds | Multi-Stage Builds
 Think of constructing a wooden table in a workshop full of saws, clamps, and sawdust, then moving only the finished table into your living room. Your guests do not need a table saw sitting next to the dining chairs.
@@ -69,7 +69,7 @@ Exited (137) | OOM killer / SIGKILL | Killed | Out of memory or hard stop
 Imagine keeping your personal notebook in a locked desk drawer that stays in the office even when you swap laptops. Even if your old laptop dies and gets replaced, you open the drawer and all your notes are still right there.
 A volume is Docker-managed persistent storage stored outside a container's writable layer, so data survives container replacement and removal. A bind mount links a specific folder on the host machine (like ./src on your laptop) straight into the container path.
 Use the table below to pick the right mount. Bind mounts shine during local development when you edit code on your host and want instant hot-reload inside the container. Named volumes shine for databases and uploads because Docker manages permissions, location, and backups independently of your host layout.
-Never mount an empty named volume over a non-empty code folder expecting live edits—or conversely, remember that a bind mount of an empty host folder hides whatever files the image originally had at that path.
+Never mount an empty named volume over a non-empty code folder expecting live edits, or conversely, remember that a bind mount of an empty host folder hides whatever files the image originally had at that path.
 @ table | Comparing container storage options | Storage Type | Managed By | Survives Container Removal? | Best Use Case
 Writable Layer | Container itself | No | Scratch / temp files
 Named Volume | Docker engine | Yes | Databases & persistent app state
@@ -81,10 +81,10 @@ Bind Mount | Host filesystem path | Yes | Local dev source-code hot-reload
 ? Inside a container, what does localhost refer to? | That container's own loopback network namespace, not the host or sibling containers | The host laptop automatically | Every container running on the same machine | Each container has its own isolated network namespace.
 ? You publish -p 8080:80 on a web container. Which port do browsers on your host laptop open? | Port 8080 on the host, which forwards to port 80 inside the container | Port 80 directly on the host | Port 8080 inside the container only | The syntax is always hostPort:containerPort.
 ### docker-networking | Bridge, Host & User-Defined Networks
-Think of an apartment intercom system. Every apartment has its own private phone line (network namespace). Calling localhost dials your own kitchen phone—not your neighbor's apartment. To reach your neighbor, you dial their apartment name through the building switchboard (a user-defined bridge network).
+Think of an apartment intercom system. Every apartment has its own private phone line (network namespace). Calling localhost dials your own kitchen phone, not your neighbor's apartment. To reach your neighbor, you dial their apartment name through the building switchboard (a user-defined bridge network).
 Docker networking connects containers via virtual networks. The default bridge connects containers only by IP, whereas a user-defined bridge includes embedded DNS so containers reach each other by name. Host mode removes network isolation so the container shares the host's IP and ports directly.
-Trace the comparison table below. When you run with -p 8080:80 on a bridge network, traffic arriving on host port 8080 is forwarded to container port 80. In host mode, no port mapping is needed because the app binds directly to the host interface—faster, but ports can collide between containers.
-A classic beginner bug is configuring an API container to connect to postgres://localhost:5432. Inside the API container, localhost means itself, not the database container—use the service name (db or postgres) on the shared user-defined network instead.
+Trace the comparison table below. When you run with -p 8080:80 on a bridge network, traffic arriving on host port 8080 is forwarded to container port 80. In host mode, no port mapping is needed because the app binds directly to the host interface, faster, but ports can collide between containers.
+A classic beginner bug is configuring an API container to connect to postgres://localhost:5432. Inside the API container, localhost means itself, not the database container, use the service name (db or postgres) on the shared user-defined network instead.
 @ table | Comparing Docker network drivers | Driver | DNS Name Resolution | Port Mapping Needed? | Typical Use Case
 Default bridge | No (IP only) | Yes (-p host:container) | Legacy quick runs
 User-defined bridge | Yes (by name) | Yes (for external access) | Multi-container apps on one host
@@ -94,7 +94,7 @@ None | Disabled | N/A | Fully isolated batch jobs
 Picture a restaurant opening shift. Instead of texting five different staff members individually every morning with instructions on which ovens, counters, and registers to use, the manager follows one opening checklist that starts everything together in the right order.
 Docker Compose is a tool that defines and runs a multi-container application from a single compose.yml file, automatically creating a shared user-defined network, named volumes, port mappings, and startup dependencies.
 In the trace below, running docker compose up starts the database, waits for its healthcheck to pass (when depends_on uses condition: service_healthy), and then starts the web API wired to db:5432 over the auto-created network. Running docker compose down stops and removes containers while keeping named volumes safe unless you pass -v.
-Remember that plain depends_on without a healthcheck only waits for the database container to start, not for Postgres to finish booting and accept connections—always add a healthcheck for reliable startup.
+Remember that plain depends_on without a healthcheck only waits for the database container to start, not for Postgres to finish booting and accept connections, always add a healthcheck for reliable startup.
 @ trace | docker compose up lifecycle | Step | Network | Database (db) | Web API (api)
 Parse compose.yml | Plan app_default | Volume mounted | Config loaded
 Start db | Embedded DNS ready | Boots + runs healthcheck | Waiting

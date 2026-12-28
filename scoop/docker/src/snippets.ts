@@ -70,7 +70,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# Stage 2: tiny runtime image (dist/ only — no source or build tools)
+# Stage 2: tiny runtime image (dist/ only: no source or build tools)
 FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production

@@ -48,7 +48,7 @@ export function DnsTree() {
       ]
   return <figure className="viz-card">
     <div className="viz-head">
-      <strong>DNS Lookup Path — Cold vs Warm Cache</strong>
+      <strong>DNS Lookup Path: Cold vs Warm Cache</strong>
       <div className="viz-tabs" role="group" aria-label="DNS cache state">
         <button type="button" className="viz-tab" aria-pressed={cache === 'cold'} onClick={() => setCache('cold')}>Cold Cache</button>
         <button type="button" className="viz-tab" aria-pressed={cache === 'warm'} onClick={() => setCache('warm')}>Warm Cache</button>

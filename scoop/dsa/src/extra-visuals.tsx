@@ -47,9 +47,9 @@ const winArr = [2, 3, 1, 2, 4, 3]
 export function SlidingWindowBar() {
   const [step, setStep] = useState(2)
   const states = [
-    { l: 0, r: 2, note: 'Sum 6 < 7 — expand right pointer.' },
-    { l: 0, r: 3, note: 'Sum 8 ≥ 7 — record len 4, try shrinking left.' },
-    { l: 1, r: 3, note: 'Sum 6 < 7 — stop shrinking, expand right.' },
+    { l: 0, r: 2, note: 'Sum 6 < 7: expand right pointer.' },
+    { l: 0, r: 3, note: 'Sum 8 ≥ 7: record len 4, try shrinking left.' },
+    { l: 1, r: 3, note: 'Sum 6 < 7: stop shrinking, expand right.' },
     { l: 4, r: 5, note: 'Best window [4, 3] has sum 7 and length 2!' },
   ]
   const s = states[step]

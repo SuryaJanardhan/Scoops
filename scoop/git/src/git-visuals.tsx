@@ -145,7 +145,7 @@ export function BranchHistory() {
     <p role="status" className="viz-note"><strong>How to read this:</strong> {operation === 'merge'
       ? 'Merge creates a new commit M with TWO parents (B and C). Old commit C stays untouched, so merge is always safe on shared branches.'
       : operation === 'rebase'
-        ? 'Rebase replays C on top of B as a brand-new commit C′. History stays a clean straight line, but C′ gets a new commit hash — only rebase your own unpushed/feature branch.'
+        ? 'Rebase replays C on top of B as a brand-new commit C′. History stays a clean straight line, but C′ gets a new commit hash: only rebase your own unpushed/feature branch.'
         : 'Both branches split off from A. main moved forward to B while feature added C.'}</p>
   </figure>
 }
@@ -156,7 +156,7 @@ export function GitResetModesVisual() {
     soft: { head: ['mid', 'Moves back 1 commit'], idx: ['found', 'Stays staged'], wt: ['found', 'Files kept on disk'], safe: 'Local only · Great for redoing a commit message or squashing.' },
     mixed: { head: ['mid', 'Moves back 1 commit'], idx: ['mid', 'Unstaged (reset to HEAD)'], wt: ['found', 'Files kept on disk'], safe: 'Default mode · Lets you re-stage lines cleanly with git add -p.' },
     hard: { head: ['mid', 'Moves back 1 commit'], idx: ['discard', 'Wiped to match HEAD'], wt: ['discard', 'OVERWRITTEN on disk!'], safe: 'Destructive · Only committed snapshots can be rescued via git reflog.' },
-    revert: { head: ['active', 'Adds +1 inverse commit'], idx: ['active', 'Inverse staged'], wt: ['active', 'Inverse applied'], safe: 'Always safe on shared branches like main — never rewrites history.' },
+    revert: { head: ['active', 'Adds +1 inverse commit'], idx: ['active', 'Inverse staged'], wt: ['active', 'Inverse applied'], safe: 'Always safe on shared branches like main: never rewrites history.' },
   }[mode] as Record<string, any>
 
   return <figure className="viz-card">

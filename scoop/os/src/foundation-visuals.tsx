@@ -89,7 +89,7 @@ export function ModeVsContextDiagram() {
       <text x="183" y="56" textAnchor="middle" fill="var(--muted)" fontSize="12">→</text>
       <rect x="190" y="34" width="68" height="36" rx="6" fill="var(--takeaway-bg)" stroke="var(--sage)" strokeWidth="1.5" />
       <text x="224" y="56" textAnchor="middle" fill="var(--strong)" fontSize="10.5" fontWeight="600">A · Ring 3</text>
-      <text x="140" y="96" textAnchor="middle" fill="var(--muted)" fontSize="10">Fast privilege flip — cache hit syscall</text>
+      <text x="140" y="96" textAnchor="middle" fill="var(--muted)" fontSize="10">Fast privilege flip: cache hit syscall</text>
 
       <line x1="280" y1="16" x2="280" y2="112" stroke="var(--line)" strokeDasharray="4 4" />
 
@@ -102,7 +102,7 @@ export function ModeVsContextDiagram() {
       <text x="463" y="56" textAnchor="middle" fill="var(--muted)" fontSize="12">→</text>
       <rect x="470" y="34" width="70" height="36" rx="6" fill="var(--takeaway-bg)" stroke="var(--sage)" strokeWidth="1.5" />
       <text x="505" y="56" textAnchor="middle" fill="var(--strong)" fontSize="10.5" fontWeight="600">Run B</text>
-      <text x="420" y="96" textAnchor="middle" fill="var(--muted)" fontSize="10">Heavier — saves registers, stack &amp; PC</text>
+      <text x="420" y="96" textAnchor="middle" fill="var(--muted)" fontSize="10">Heavier: saves registers, stack &amp; PC</text>
     </svg>
   </figure>
 }
