@@ -187,3 +187,12 @@ table caption { text-align: start; color: var(--muted); padding: 8px 12px; font-
   .flowchart ol { grid-auto-flow: row; gap: 16px; }
   .flowchart li:not(:last-child)::after { right: calc(50% - 4px); top: auto; bottom: -10px; transform: rotate(135deg); }
 }
+
+.subject-opening { margin: 18px 0; font-size: 1.13em; line-height: 1.65; color: var(--strong); }
+.syllabus-filter { width: 100%; flex: none; min-height: 42px; padding: 8px 12px; background: var(--bg); color: var(--strong); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+.syllabus-filter::placeholder { color: var(--muted); }
+.filtered-group { display: block; margin: 8px; font-size: 13px; }
+.syllabus nav details, .drawer-body nav details { border-bottom: 1px solid var(--line); }
+.syllabus nav summary, .drawer-body nav summary { padding: 10px 6px; gap: 6px; line-height: 1.4; font-size: 14px; }
+.syllabus-chapter li a { font-size: 13px; line-height: 1.45; padding-block: 7px; }
+.syllabus-chapter li[data-active="true"] { box-shadow: inset 3px 0 var(--accent); background: var(--note-bg); }

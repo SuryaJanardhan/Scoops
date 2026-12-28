@@ -31,6 +31,7 @@ export function ExchangeRouterVisual() {
         </div>
       </div>
 
+      <p className="viz-note">The producer labels an event with a routing key. Each queue has a rule called a binding. Choose a key, then switch exchange types to see which rules the broker uses. Solid paths carry a copy. Dashed paths are skipped.</p>
       <div className="viz-tabs" role="group" aria-label="Routing key">
         <button type="button" className="viz-tab" aria-pressed={routingKey === 'order.paid'} onClick={() => setRoutingKey('order.paid')}>Send key: order.paid</button>
         <button type="button" className="viz-tab" aria-pressed={routingKey === 'user.signup'} onClick={() => setRoutingKey('user.signup')}>Send key: user.signup</button>
@@ -68,7 +69,7 @@ export function ExchangeRouterVisual() {
       </dl>
 
       <p className="viz-note">
-        <strong>How to read this visual:</strong> Producers never send directly to queues, they send to an <strong>Exchange</strong> (the post-office sorter). Solid green lines show queues whose binding rule matched the message’s routing key.{' '}
+        <strong>{matchedCount} {matchedCount === 1 ? 'queue' : 'queues'} matched.</strong>{' '}
         {exchange === 'direct' && 'Direct needs an EXACT match (e.g. order.paid matches only order.paid).'}
         {exchange === 'fanout' && 'Fanout ignores routing keys completely and broadcasts a copy to EVERY bound queue.'}
         {exchange === 'topic' && 'Topic uses wildcard patterns: order.* catches order.paid (and order.shipped) while skipping user.signup.'}
@@ -116,6 +117,7 @@ export function AckLifecycleVisual() {
         </div>
       </div>
 
+      <p className="viz-note">A worker has taken one order. An ACK confirms success. A negative acknowledgment (NACK) can put it back for retry or reject it. This example routes rejected orders to a configured dead-letter queue (DLQ) for inspection.</p>
       <div className="arr-bar" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
         <div className="arr-cell" data-zone={state.zones.mainQueue}>
           <small>1 · MAIN QUEUE</small>

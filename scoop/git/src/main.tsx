@@ -2,12 +2,12 @@ import './history.css'
 import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
 import { CodeExamples } from '@scoops/core/code-examples'
-import { BranchHistory, GitRefsTreeSvg, GitResetModesVisual, GitThreeAreasVisual } from './git-visuals'
+import { GitDiffLab, BranchHistory, GitRefsTreeSvg, GitResetModesVisual, GitThreeAreasVisual } from './git-visuals'
 import { gitSnippets } from './snippets'
 
 const visuals = {
   'git-three-areas': <GitThreeAreasVisual />,
-  'git-staging-commits': <GitThreeAreasVisual />,
+  'git-staging-commits': <GitDiffLab />,
   'git-refs-log': <GitRefsTreeSvg />,
   'git-branch-switch': <GitRefsTreeSvg />,
   'git-merge-conflicts': <BranchHistory />,

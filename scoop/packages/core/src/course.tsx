@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Check, ChevronDown, PanelLeft, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { subjectIntros } from './subject-intros'
 import { Header } from './ui'
 import { currentLesson, lessonHref, subjects, type Lesson, type SubjectId } from './catalog.mjs'
 import { countCompleted, progressKey, readProgress } from './progress.mjs'
@@ -10,6 +11,7 @@ import { lessonFlow, starts } from './learning-path'
 import './theme.css'
 import './lesson.css'
 import './visuals.css'
+import './illustrations.css'
 
 export function MasteryCheck({ questions }: { questions: readonly Question[] }) {
   const [answers, setAnswers] = useState<Record<number, number>>({})
@@ -67,8 +69,8 @@ export function Reading({ lesson, override, controls, narrative, visual }: {
   const [intro, definition, mechanics, caveat] = paragraphs
   const flow = lessonFlow(lesson.id)
   return <>
-    <section className="lesson-basics"><h2>The Basic Idea</h2><p>{definition}</p></section>
     <p className="lesson-intro">{narrative?.intro ?? intro}</p>
+    <section className="lesson-basics"><h2>The Basic Idea</h2><p>{definition}</p></section>
     {controls}
     {visual}
     {flow && !visual && <Flowchart {...flow} />}
@@ -95,6 +97,7 @@ export function Course({ id, custom, practice }: {
   const { groups, lessons } = subject
   const [current, setCurrent] = useState(() => currentLesson(subject, location.pathname, location.hash))
   const [progress, setProgress] = useState(() => readProgress(localStorage))
+  const [filter, setFilter] = useState('')
   const [collapsed, setCollapsed] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const drawer = useRef<HTMLDialogElement>(null)
@@ -144,28 +147,38 @@ export function Course({ id, custom, practice }: {
   }
 
   function syllabus(insideDrawer = false) {
-    const topics = [...new Set(groups.map(({ topic }) => topic))]
+    const term = filter.trim().toLowerCase()
+    const visibleGroups = groups.map(group => ({
+      ...group,
+      lessons: group.lessons.filter(entry =>
+        [group.topic, group.title, entry.title].join(' ').toLowerCase().includes(term)),
+    })).filter(group => group.lessons.length)
+    const topics = [...new Set(visibleGroups.map(({ topic }) => topic))]
     return <>
       <div className="syllabus-top"><a href="/"><ArrowLeft size={15} aria-hidden="true" /> All Subjects</a>
         {insideDrawer && <button className="icon-button" type="button" aria-label="Close syllabus" onClick={() => drawer.current?.close()}><X size={19} aria-hidden="true" /></button>}
       </div>
+      <input className="syllabus-filter" type="search" name="syllabus-filter" autoComplete="off"
+        aria-label="Filter this syllabus" placeholder="Find a lesson…" value={filter}
+        onChange={event => setFilter(event.target.value)} />
       <nav aria-label={`${subject.name} syllabus`}>
+        {!topics.length && <p role="status">No matches. Try a shorter term.</p>}
         {topics.map((topic) => {
-          const topicGroups = groups.filter((group) => group.topic === topic)
+          const topicGroups = visibleGroups.filter((group) => group.topic === topic)
           const topicIds = topicGroups.flatMap((group) => group.lessons.map((entry) => keyFor(entry.id)))
           const topicCount = countCompleted(progress, topicIds)
-          return <details key={topic} open={current.topic === topic}>
-            <summary><span>{topic}</span><span className="topic-count">{topicCount}/{topicIds.length}</span><ChevronDown size={15} aria-hidden="true" /></summary>
+          return <details key={topic} open={Boolean(term) || current.topic === topic}>
+            <summary><span>{topic}</span><span className="topic-count">{term ? topicIds.length : `${topicCount}/${topicIds.length}`}</span><ChevronDown size={15} aria-hidden="true" /></summary>
             {topicGroups.map((group) => {
               const keys = group.lessons.map((entry) => keyFor(entry.id))
               const count = countCompleted(progress, keys)
               return <div className="syllabus-chapter" key={group.title}>
-                <label className="chapter-check">
+                {term ? <strong className="filtered-group">{group.title}</strong> : <label className="chapter-check">
                   <input type="checkbox" checked={count === keys.length}
                     ref={(element) => { if (element) element.indeterminate = count > 0 && count < keys.length }}
                     onChange={(event) => mark(keys, event.target.checked)} />
                   {group.title}
-                </label>
+                </label>}
                 <ul>{group.lessons.map((entry) => <li key={entry.id} data-active={current.id === entry.id}>
                   <label className="leaf-check">
                     <input type="checkbox" checked={progress[keyFor(entry.id)] === true}
@@ -219,7 +232,7 @@ export function Course({ id, custom, practice }: {
             </nav>
           </details>
           <h1 id={current.id}>{current.title}</h1>
-          {start && <aside className="topic-start"><h2>{start[0]}</h2><p>{start[1]}</p></aside>}
+          {selected === 0 ? <p className="subject-opening">{subjectIntros[id]}</p> : start && <aside className="topic-start"><h2>{start[0]}</h2><p>{start[1]}</p></aside>}
           {customized?.body ?? <Reading lesson={current} />}
           {endOfGroup && currentGroup.practice && practice?.(currentGroup.practice)}
           {endOfGroup && questions && <MasteryCheck questions={questions} />}

@@ -1,3 +1,4 @@
+import { FeaturedLabs } from './featured-labs'
 import { ArrowDown, ArrowDownRight, ArrowRight, Binary, Braces, Cpu, Database, Network, Boxes, Container, Server, Layers, MessagesSquare, GitBranch, BrainCircuit, Workflow, ScanEye, Github } from 'lucide-react'
 import { createRoot } from 'react-dom/client'
 import { Board } from '@scoops/core/board'
@@ -33,7 +34,7 @@ function Portal() {
         <div className="hero-copy">
           <p className="hero-subject"><span /> Cloves · Visual Computer Science</p>
           <h1 id="hero-title">See how computers work.</h1>
-          <p>Follow a system call, trace a packet, inspect a Git branch graph, or watch a neural network learn across {subjects.length} subjects and {totalLessons} visual lessons built to actually click.</p>
+          <p>Follow a system call, trace a packet, inspect a Git branch graph, or watch a neural network learn across {subjects.length} subjects and {totalLessons} illustrated lessons.</p>
           <div className="hero-actions">
             <a href="/os/" className="primary-action">{completed ? 'Continue Operating Systems' : 'Start Operating Systems'} <ArrowRight size={18} aria-hidden="true" /></a>
             <a href="#subjects" className="text-action">Browse All {subjects.length} Subjects <ArrowDown size={16} aria-hidden="true" /></a>
@@ -46,6 +47,7 @@ function Portal() {
         </div>
       </section>
 
+      <FeaturedLabs />
       <section className="subject-section" aria-labelledby="subjects">
         <div className="section-heading">
           <h2 id="subjects">Explore by Track</h2>
@@ -63,7 +65,7 @@ function Portal() {
               {items.map((subject) => {
                 const Icon = icons[subject.id]
                 const total = subject.lessons.length
-                const groupCount = subject.groups.length
+                const groupCount = new Set(subject.groups.map(group => group.topic)).size
                 const done = countCompleted(progress, subject.lessons.map(({ id }) => `${subject.id}/${id}`))
                 return <li key={subject.id} className={`subject subject-${subject.id}`}>
                   <a href={`/${subject.id}/`}>

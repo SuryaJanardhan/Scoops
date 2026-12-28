@@ -36,3 +36,9 @@
   transform-origin: right;
   transform: rotate(39.8deg) translateX(-19px);
 }
+
+.diff-versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.diff-versions .arr-cell { display: flex; flex-direction: column; justify-content: space-between; }
+.diff-output { margin: 0 0 10px; background: var(--section-well); border-radius: 6px; padding: 10px; font-size: 14px; }
+.diff-output span { display: block; color: var(--sage); }
+.diff-output span:first-child { color: var(--accent-strong); }

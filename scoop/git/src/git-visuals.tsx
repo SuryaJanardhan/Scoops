@@ -177,3 +177,30 @@ export function GitResetModesVisual() {
     <dl className="viz-hud"><div><dt>When to Use</dt><dd>{info.safe}</dd></div></dl>
   </figure>
 }
+
+export function GitDiffLab() {
+  const [mode, setMode] = useState<'working' | 'staged' | 'both'>('working')
+  const versions = [
+    { label: 'HEAD', value: 'blue' },
+    { label: 'Index', value: 'green' },
+    { label: 'Working tree', value: 'gold' },
+  ]
+  const from = mode === 'working' ? 1 : 0
+  const to = mode === 'staged' ? 1 : 2
+  return <figure className="viz-card">
+    <figcaption>Which Edit Will the Commit Include?</figcaption>
+    <p className="viz-note">The last commit used blue. You staged green, then changed the file again to gold. Choose a command to see which two versions Git compares.</p>
+    <div className="viz-tabs" role="group" aria-label="Diff command">
+      {([['working', 'git diff'], ['staged', 'git diff --staged'], ['both', 'git diff HEAD']] as const).map(([id, command]) =>
+        <button className="viz-tab" type="button" key={id} aria-pressed={mode === id} onClick={() => setMode(id)}><code>{command}</code></button>)}
+    </div>
+    <div className="diff-versions">{versions.map(({ label, value }, index) =>
+      <div className="arr-cell" key={label} data-zone={index === from ? 'mid' : index === to ? 'found' : 'discard'}>
+        <small>{label}</small><strong>{value}</strong>
+      </div>)}</div>
+    <div role="status">
+      <pre className="diff-output"><code><span>- color = "{versions[from].value}"</span><span>+ color = "{versions[to].value}"</span></code></pre>
+      <p className="viz-note">{versions[from].label} → {versions[to].label}. A plain <code>git commit</code> saves green. Gold stays on disk until you stage it.</p>
+    </div>
+  </figure>
+}

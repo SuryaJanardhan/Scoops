@@ -27,8 +27,8 @@ createRoot(document.getElementById('root')!).render(<Course id="os" custom={(ent
   return {
     questions: foundation.group === 'OS Basics' ? basicsQuestions : architectureQuestions,
     body: <>
+      {foundation.id !== 'what-is-an-os' && <p className="lesson-intro">{lesson.intro}</p>}
       <section className="lesson-basics"><h2>{lesson.definition.term}</h2><p>{lesson.definition.text}</p></section>
-      <p className="lesson-intro">{lesson.intro}</p>
       <aside className="topic-start"><h2>{lesson.story.title}</h2><p>{lesson.story.text}</p></aside>
       {foundation.id === 'what-is-an-os' ? <FileReadDemo /> : lesson.diagram ? <Board diagram={lesson.diagram} /> : <Architecture />}
       {lesson.sections.map(({ title, body }) => <section key={title} className="lesson-section"><h2>{title}</h2>{body}</section>)}

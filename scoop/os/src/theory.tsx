@@ -25,8 +25,8 @@ export const theory: Record<OsLesson['id'], LessonTheory> = {
     intro: 'Every time you double-click a photo, press play on a song, or open a browser tab, dozens of programs compete for the exact same CPU, memory, and storage. Here is the software referee that makes all of it feel effortless.',
     diagram: fileRead,
     definition: {
-      term: 'The Basic Idea: What Is an Operating System?',
-      text: 'An Operating System (OS) is the trusted manager sitting between your apps and your computer hardware. It decides which program gets the CPU right now, keeps each app inside its own private slice of RAM, and safely handles files on storage so one buggy app cannot crash or spy on another. Its always-on, privileged core is called the kernel.',
+      term: 'Operating System',
+      text: 'An operating system (OS) manages the computer’s hardware for all running programs. It shares processor time, separates each program’s memory, and checks access to files. The kernel is the part of the OS that runs with special permission to control hardware.',
     },
     story: {
       title: 'The Problem: Why Can’t Your Photo App Just Grab the SSD?',
