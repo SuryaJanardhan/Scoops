@@ -196,3 +196,6 @@ table caption { text-align: start; color: var(--muted); padding: 8px 12px; font-
 .syllabus nav summary, .drawer-body nav summary { padding: 10px 6px; gap: 6px; line-height: 1.4; font-size: 14px; }
 .syllabus-chapter li a { font-size: 13px; line-height: 1.45; padding-block: 7px; }
 .syllabus-chapter li[data-active="true"] { box-shadow: inset 3px 0 var(--accent); background: var(--note-bg); }
+
+.lesson .reading-question { margin: 22px 0 12px; max-width: 60ch; color: var(--strong); font: 620 clamp(18px, 2vw, 22px)/1.35 var(--font-heading); text-wrap: pretty; }
+.lesson .reading-question + figure { margin-top: 12px; }

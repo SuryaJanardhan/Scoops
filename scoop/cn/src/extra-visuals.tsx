@@ -1,3 +1,4 @@
+import { IllustrationStage, FlowPath, IllustNode } from '@scoops/core/illustrations'
 import { useState } from 'react'
 
 export function CongestionSawtooth() {
@@ -34,18 +35,7 @@ export function CongestionSawtooth() {
 
 export function DnsTree() {
   const [cache, setCache] = useState<'cold' | 'warm'>('cold')
-  const hops = cache === 'cold'
-    ? [
-        { dir: 'c2s', label: '1. Stub → Resolver: www.example.test?' },
-        { dir: 'c2s', label: '2. Resolver → Root (.): ask .test TLD' },
-        { dir: 'c2s', label: '3. Resolver → TLD (.test): ask ns1.example.test' },
-        { dir: 's2c', label: '4. Auth → Resolver: A 198.51.100.8 (TTL 300s)' },
-        { dir: 's2c', label: '5. Resolver → Stub: 198.51.100.8 (cached)' },
-      ]
-    : [
-        { dir: 'c2s', label: '1. Stub → Resolver: www.example.test?' },
-        { dir: 's2c', label: '2. Resolver → Stub: CACHE HIT 198.51.100.8 (TTL 240s left)' },
-      ]
+  const cold = cache === 'cold'
   return <figure className="viz-card">
     <div className="viz-head">
       <strong>DNS Lookup Path: Cold vs Warm Cache</strong>
@@ -54,15 +44,25 @@ export function DnsTree() {
         <button type="button" className="viz-tab" aria-pressed={cache === 'warm'} onClick={() => setCache('warm')}>Warm Cache</button>
       </div>
     </div>
-    <div className="tcp-ladder">
-      {hops.map((h) => (
-        <div key={h.label} className="tcp-msg" data-dir={h.dir} style={{ gridTemplateColumns: '1fr' }}>
-          <div className="tcp-msg-label" style={{ paddingBottom: 0, textAlign: 'left' }}>{h.label}</div>
-        </div>
-      ))}
-    </div>
+    <p className="viz-note">A browser asks its resolver for www.example.test. The resolver can reuse a saved address while its time to live (TTL) is positive. Switch to Warm Cache to see which queries disappear.</p>
+    <IllustrationStage label={cold ? 'Find the address' : 'Reuse the saved answer'}>
+      <svg className="illust-svg" viewBox="0 0 420 292" role="img" aria-label={cold ? 'Resolver contacts the root, top-level domain and authoritative servers in order.' : 'The resolver returns its cached record directly.'}>
+        <FlowPath id="browser-query" d="M78 122 H146" bidirectional label="DNS" labelX={111} labelY={105} />
+        <IllustNode x={48} y={122} icon="client" title="Browser" iconSize={36} tone="sage"/>
+        <IllustNode x={178} y={122} icon="server" title="Resolver" sub={cold?'Cache miss':'Cache hit'} iconSize={38} tone="accent"/>
+        {['Root','.test','Authoritative'].map((title,i)=>{
+          const y=36+i*100
+          return <g key={title}>
+            <FlowPath id={'lookup-'+i} d={`M209 122 C255 122 268 ${y} 326 ${y}`} active={cold} dashed={!cold} tone="ochre"
+              label={cold?['1 · ask root','2 · ask .test','3 · get IP'][i]:'Skip'} labelX={267} labelY={[68,113,198][i]}/>
+            <IllustNode x={360} y={y} icon="server" title={title} tone="ochre" active={cold} iconSize={32}/>
+          </g>
+        })}
+      </svg>
+    </IllustrationStage>
+    <p role="status" className="viz-note">{cold?'The root refers the resolver to .test. That server identifies the authoritative server, which supplies 198.51.100.8.':'One minute later, the resolver already knows 198.51.100.8. It can reuse that answer for another 240 seconds.'}</p>
     <dl className="viz-hud">
-      <div><dt>Queries Sent</dt><dd>{cache === 'cold' ? '4 hops (Root/TLD/Auth)' : '1 hop (Resolver only)'}</dd></div>
+      <div><dt>Queries Sent</dt><dd>{cache === 'cold' ? '4 including browser' : '1 to resolver'}</dd></div>
       <div><dt>TTL Behavior</dt><dd>{cache === 'cold' ? 'Stored for 300s' : 'Reused until TTL = 0'}</dd></div>
     </dl>
   </figure>

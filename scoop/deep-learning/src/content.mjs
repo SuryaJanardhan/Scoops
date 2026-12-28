@@ -7,7 +7,7 @@ export const deepLearningGroups = readCourse(`
 ? How does a bias affect a weighted sum? | Adds an offset before activation | Multiplies every input by the same factor | Changes the number of input features | A bias shifts the point at which the unit activates.
 ? Why does stacking linear layers alone limit what a network can learn? | They compose into one linear map | They always make every output zero | They erase all gradients | A nonlinear activation lets the network bend its decision boundary.
 ### tensors | Tensors, Features & Batches
-Imagine teaching a camera to recognize a bright vertical edge. Before it can learn from a photo, the network needs a consistent arrangement of numbers.
+Take a three-by-three patch from a camera image. It contains nine pixels. A grayscale camera reports one brightness for each pixel. A color camera can report three numbers per pixel. How much space does a batch of four patches need?
 Deep learning uses layers of adjustable calculations to learn patterns from examples. A tensor is a grid of numbers with one or more axes. An input feature is a measured value, such as a pixel’s brightness.
 Start with a small grayscale patch. Each row has three brightness values, and the patch has three rows. A batch stacks several examples together so the same calculation can process them at once. A channel separates types of measurements, such as red, green and blue.
 Check which axis represents channels before reshaping an image. Changing the shape without rearranging the data can put neighboring pixels in the wrong positions.

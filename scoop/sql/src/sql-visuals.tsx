@@ -17,8 +17,8 @@ const depts = [
   { id: 40, name: 'Operations' },
 ]
 
-export function JoinMatcher() {
-  const [mode, setMode] = useState<JoinType>('LEFT')
+export function JoinMatcher({ initial }: { initial: JoinType }) {
+  const [mode, setMode] = useState<JoinType>(initial)
   const matchedEmp = (e: typeof emps[number]) => e.dept !== null
   const matchedDept = (d: typeof depts[number]) => emps.some((e) => e.dept === d.id)
   const rowCount = mode === 'INNER' ? 5 : mode === 'LEFT' ? 6 : mode === 'RIGHT' ? 6 : mode === 'FULL' ? 7 : 24
@@ -84,7 +84,7 @@ const bySalary = [
   { name: 'Ada', salary: 120000 },
 ]
 
-export function WindowFrameVisual() {
+function WindowFrameVisual() {
   const [frameMode, setFrameMode] = useState<'ROWS' | 'RANGE'>('RANGE')
   const [cur, setCur] = useState(2) // Ben (tied with Dee at 95,000!)
   const inFrame = (i: number) => frameMode === 'ROWS' ? i <= cur : bySalary[i].salary <= bySalary[cur].salary
@@ -118,4 +118,45 @@ export function WindowFrameVisual() {
     </dl>
     <p className="viz-note">Click <strong>Ben</strong> or <strong>Dee</strong> (both 95k). Under <strong>RANGE</strong> (the SQL default), equal sort keys are peers: both 95k rows enter the frame together (sum = 337k). Under <strong>ROWS</strong>, the frame stops strictly at the current row position (Ben = 242k, Dee = 337k).</p>
   </figure>
+}
+
+export function PartitionLab() {
+  const [grouped, setGrouped] = useState(false)
+  return <figure className="viz-card">
+    <figcaption>Engineering Salaries</figcaption>
+    <p className="viz-note">Ada earns 120,000 and Chi earns 100,000. Both queries calculate the same average. Switch queries to see what happens to the names.</p>
+    <div className="viz-tabs" role="group" aria-label="Salary query">
+      <button type="button" className="viz-tab" aria-pressed={grouped} onClick={()=>setGrouped(true)}>GROUP BY</button>
+      <button type="button" className="viz-tab" aria-pressed={!grouped} onClick={()=>setGrouped(false)}>OVER (PARTITION BY)</button>
+    </div>
+    <div className="table-wrap">
+      <table><thead><tr>{!grouped && <><th>Name</th><th>Salary</th></>}<th>Department</th><th>Average</th></tr></thead>
+        <tbody>{grouped ? <tr><td>10</td><td>110,000</td></tr> : bySalary.filter(row=>['Ada','Chi'].includes(row.name)).map(row=>
+          <tr key={row.name}><td>{row.name}</td><td>{row.salary.toLocaleString('en-US')}</td><td>10</td><td>110,000</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p className="viz-note" role="status">{grouped?'One summary row represents the entire department.':'Both employees keep their own row. The average is repeated beside each salary.'}</p>
+  </figure>
+}
+
+export function OrderWindow() {
+  const [current, setCurrent] = useState(0)
+  const amounts = [120, 80]
+  return <>
+    <figure className="viz-card">
+      <figcaption>Read Ben’s Orders in Date Order</figcaption>
+      <div className="viz-tabs" role="group" aria-label="Current order">
+        {[101,103].map((id,i) => <button className="viz-tab" type="button" key={id} aria-pressed={current===i} onClick={()=>setCurrent(i)}>
+          Order {id} · {amounts[i]}
+        </button>)}
+      </div>
+      <dl className="viz-hud" aria-live="polite">
+        <div><dt>Previous · LAG</dt><dd>{amounts[current-1] ?? 'NULL'}</dd></div>
+        <div><dt>Next · LEAD</dt><dd>{amounts[current+1] ?? 'NULL'}</dd></div>
+        <div><dt>Running total</dt><dd>{current===0 ? '120' : '120 + 80 = 200'}</dd></div>
+      </dl>
+      <p className="viz-note">{current===0?'No order comes before 101. LAG returns NULL.':'No order comes after 103. LEAD returns NULL.'}</p>
+    </figure>
+    <details className="trace-history"><summary>Explore a second example with tied salaries</summary><WindowFrameVisual /></details>
+  </>
 }

@@ -7,7 +7,7 @@ export const genaiGroups = readCourse(`
 ? What does a causal attention mask prevent? | Looking at future positions during prediction | Looking back at previous words | Updating any learned weights | The prediction can use only the allowed prefix.
 ? An assistant forgets the first turn in a long conversation. What would you inspect first? | The exact context actually sent to the model | The color of the chat interface | The maximum batch size used during training | Earlier turns may have been truncated or summarized.
 ### tokens-context | Tokens, Context & Next-Token Prediction
-Ask a model to finish “The train leaves at”. It might continue with a time, a place, or a blank to fill in. Adding the timetable changes what it can infer.
+Complete the sentence “Train 7 leaves at …”. Many times would fit. Once the prompt includes “Train 7 departs 08:30”, the same sentence has a specific answer you can check.
 A language model estimates which token could come next. A token is a piece of text represented by a number. The context is the sequence of tokens available for this prediction.
 The tokenizer breaks text into pieces. The model scores possible continuations, a decoding rule chooses one, and the chosen token becomes part of the next input. A context window limits how much text can participate. Instructions, conversation history and retrieved passages all take space.
 A likely completion can still be wrong. If a train time matters, supply the timetable and ask the model to point to the relevant row.
@@ -86,7 +86,7 @@ Refund policy | 0.91 | 1
 Return labels | 0.74 | 2
 Warehouse hours | 0.21 | 3
 ### chunking-hybrid-search | Chunking & Hybrid Search
-The policy says refunds are allowed for 30 days. A separate sentence excludes final-sale items. A search result that stops at the first sentence could mislead the reader.
+A customer asks, “Can I return an X7?” The general guide explains returns, the product specifications mention X7, and only the X7 policy contains the exceptions. How can search find that page when the user phrases the question differently?
 Chunking splits documents into searchable passages. Hybrid search combines keyword matching with embedding-based retrieval.
 Keep the rule and its exceptions together. Store the source, heading, version and access scope alongside each passage. Retrieve candidates from both search methods, combine their ranks, then remove duplicates. Test with exact product codes and paraphrased questions.
 Overlapping chunks can preserve boundary context but fill a short candidate list with repeated text. Measure the fraction of questions where supporting evidence appears among the first few results.

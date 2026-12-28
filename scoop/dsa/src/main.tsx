@@ -41,7 +41,7 @@ function LowerBound({ lesson }: { lesson: Lesson }) {
     <Reading lesson={lesson} narrative={{
       intro: `Find the first value at least ${needle} in [${values.join(', ')}]. Each comparison removes part of the candidate range.`,
       mechanics: `Start with [0, ${values.length}). If the midpoint value is below ${needle}, move the low bound past that midpoint. Otherwise keep the midpoint as a possible answer by making it the high bound. When the bounds meet, return index ${low}${low === values.length ? ', which is past the end' : ` with value ${values[low]}`}.`,
-    }} controls={<div className="demo-parameters"><label>Target<input name="search-target" type="number" value={target} onChange={(event) => setTarget(event.target.value)} /></label></div>} visual={<BinarySearchBar values={values} needle={needle} />} override={{
+    }} controls={<div className="demo-parameters"><label>Target<input name="search-target" type="number" value={target} onChange={(event) => setTarget(event.target.value)} /></label></div>} visual={<BinarySearchBar key={needle} values={values} needle={needle} />} override={{
       mode: 'trace', caption: `Search [${values.join(', ')}] for the first value at least ${needle}.`,
       columns: ['Event', 'Candidate Range', 'Midpoint Value', 'Next Range or Answer'], rows: states,
     }} />

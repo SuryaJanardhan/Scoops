@@ -142,125 +142,6 @@ export function RagPipelineVisual() {
   )
 }
 
-type TempKey = 'greedy' | 'balanced' | 'creative'
-
-const TEMP_DATA: Record<TempKey, {
-  label: string
-  temp: string
-  behavior: string
-  topPNote: string
-  tokens: Array<{ word: string; prob: number; zone: 'found' | 'mid' | 'active' | 'discard' }>
-}> = {
-  greedy: {
-    label: 'temp = 0.0 (Greedy)',
-    temp: '0.0',
-    behavior: 'Deterministic: always picks the single highest-probability token',
-    topPNote: 'Ideal for JSON extraction, classification, and factual lookups.',
-    tokens: [
-      { word: 'Paris', prob: 100, zone: 'found' },
-      { word: 'Lyon', prob: 0, zone: 'discard' },
-      { word: 'Nice', prob: 0, zone: 'discard' },
-      { word: 'mars', prob: 0, zone: 'discard' },
-    ],
-  },
-  balanced: {
-    label: 'temp = 0.7 (Balanced)',
-    temp: '0.7',
-    behavior: 'Natural variety: favors likely answers while allowing subtle phrasing shifts',
-    topPNote: 'Great default for chat assistants, summaries, and explanations.',
-    tokens: [
-      { word: 'Paris', prob: 72, zone: 'found' },
-      { word: 'Lyon', prob: 16, zone: 'mid' },
-      { word: 'Nice', prob: 9, zone: 'active' },
-      { word: 'mars', prob: 3, zone: 'discard' },
-    ],
-  },
-  creative: {
-    label: 'temp = 1.4 (Creative)',
-    temp: '1.4',
-    behavior: 'Flattened distribution: rare, surprising tokens gain real chance of selection',
-    topPNote: 'Fun for brainstorming, risky for factual answers or strict schemas.',
-    tokens: [
-      { word: 'Paris', prob: 38, zone: 'found' },
-      { word: 'Lyon', prob: 26, zone: 'mid' },
-      { word: 'Nice', prob: 20, zone: 'active' },
-      { word: 'mars', prob: 16, zone: 'discard' },
-    ],
-  },
-}
-
-export function SamplingTempVisual() {
-  const [preset, setPreset] = useState<TempKey>('balanced')
-  const cur = TEMP_DATA[preset]
-
-  return (
-    <figure className="viz-card">
-      <div className="viz-head">
-        <strong>Illustrative Next-Token Probabilities (&quot;The capital of France is ___&quot;)</strong>
-        <div className="viz-tabs" role="group" aria-label="Temperature setting">
-          {(Object.keys(TEMP_DATA) as TempKey[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              className="viz-tab"
-              aria-pressed={preset === key}
-              onClick={() => setPreset(key)}
-            >
-              {TEMP_DATA[key].label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="arr-bar" style={{ gridTemplateColumns: 'repeat(4, 1fr)', alignItems: 'end', gap: 10 }}>
-        {cur.tokens.map((t) => (
-          <div
-            key={t.word}
-            className="arr-cell"
-            data-zone={t.zone}
-            style={{
-              padding: '10px 8px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'flex-end',
-              gap: 6,
-            }}
-          >
-            <div
-              style={{
-                width: '100%',
-                height: 84,
-                display: 'flex',
-                alignItems: 'flex-end',
-                justifyContent: 'center',
-              }}
-            >
-              <div
-                style={{
-                  width: '72%',
-                  height: `${t.prob}%`,
-                  borderRadius: 6,
-                  background: 'currentColor',
-                  opacity: t.prob === 0 ? 0.18 : 0.72,
-                }}
-              />
-            </div>
-            <strong style={{ fontSize: 13 }}>{t.word}</strong>
-            <small style={{ fontFamily: 'var(--font-mono)' }}>{t.prob}%</small>
-          </div>
-        ))}
-      </div>
-
-      <dl className="viz-hud">
-        <div><dt>Temperature</dt><dd>{cur.temp}</dd></div>
-        <div><dt>Sampling Style</dt><dd>{cur.behavior}</dd></div>
-      </dl>
-
-      <p className="viz-note">{cur.topPNote} Top-p can further restrict the choices by cumulative probability.</p>
-    </figure>
-  )
-}
-
 type ApproachKey = 'prompt' | 'rag' | 'finetune'
 
 const APPROACH_DATA: Record<ApproachKey, {
@@ -342,4 +223,33 @@ export function ApproachChooserVisual() {
       <p className="viz-note">{cur.whenToUse}</p>
     </figure>
   )
+}
+
+const passages = [
+  { title: 'X7 return policy', keyword: 1, meaning: 2 },
+  { title: 'General return guide', keyword: 3, meaning: 1 },
+  { title: 'X7 specifications', keyword: 2, meaning: 8 },
+]
+
+export function HybridSearch() {
+  const [method,setMethod] = useState<'keyword'|'meaning'|'both'>('both')
+  const score = (item: typeof passages[number]) => {
+    if (method === 'both') return 1 / (60 + item.keyword) + 1 / (60 + item.meaning)
+    return 1 / item[method]
+  }
+  const ranked = [...passages].sort((a,b)=>score(b)-score(a))
+  return <figure className="viz-card">
+    <figcaption>“Can I return an X7?”</figcaption>
+    <p className="viz-note">These three passages come from a larger index. A smaller rank means a better match. Compare the exact words with the meaning, then combine the two rankings.</p>
+    <div className="viz-tabs" role="group" aria-label="Retrieval method">
+      {(['keyword','meaning','both'] as const).map(key=><button type="button" className="viz-tab" key={key}
+        aria-pressed={method===key} onClick={()=>setMethod(key)}>{{keyword:'Keyword',meaning:'Meaning',both:'Hybrid'}[key]}</button>)}
+    </div>
+    <div role="status">{ranked.map((item,index)=><div className="join-row" data-state={index===0?'match':undefined} key={item.title}>
+      <strong>{item.title}</strong><span>{method==='both' ? score(item).toFixed(5) : 'Rank '+item[method]}</span>
+    </div>)}</div>
+    <p className="viz-note">{method==='both'
+      ? 'Each list contributes 1 ÷ (60 + rank). The X7 policy ranks near the top in both lists, so it wins the combined score.'
+      : method==='meaning' ? 'The general guide recognizes the intent, but it may miss X7-specific exceptions.' : 'The code X7 occurs in both the product specifications and the return policy.'}</p>
+  </figure>
 }

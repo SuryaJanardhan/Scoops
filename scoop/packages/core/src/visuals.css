@@ -139,3 +139,28 @@
 .loss-plot span { flex: 1; background: var(--sage); border-radius: 3px 3px 0 0; }
 .loss-plot [data-selected="true"] { background: var(--accent-strong); outline: 2px solid var(--accent-strong); }
 .plot-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+.leaf-keys { display: flex; justify-content: center; gap: 4px; margin-top: 6px; font: normal 14px 'JetBrains Mono', monospace; }
+.leaf-keys b { border: 1px solid var(--line); background: var(--surface); color: var(--strong); border-radius: 4px; padding: 5px 8px; }
+.leaf-keys [data-inserted=true] { color: var(--sage); border-color: currentColor; }
+
+.request-strip { display: flex; gap: 5px; margin-top: 6px; }
+.request-strip span { flex: 1; text-align: center; border: 1px solid var(--accent); background: var(--note-bg); color: var(--accent-strong); border-radius: 5px; padding-block: 7px; font-size: 12px; }
+.request-strip [data-pass=true] { background: var(--takeaway-bg); border-color: var(--sage); color: var(--sage); }
+
+.batch-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; text-align: center; font-size: 13px; }
+.channel-planes { display: flex; gap: 6px; margin-top: 5px; }
+.sample-plane, .pixel-pick, .patch-view { display: grid; gap: 3px; grid-template-columns: repeat(3, 1fr); }
+.sample-plane i { width: 10px; height: 10px; background: var(--muted); border-radius: 2px; }
+.sample-plane[data-channel="R"] i { background: #cf654b; }
+.sample-plane[data-channel="G"] i { background: #639969; }
+.sample-plane[data-channel="B"] i { background: #5485bf; }
+.patch-view { margin-top: 6px; }
+.patch-view i, .patch-view button { width: 30px; height: 30px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
+.patch-view button { width: 38px; height: 38px; }
+.patch-view [data-padding="true"] { border: 1px dashed var(--muted); }
+.patch-view [data-covered="true"], .patch-view button[aria-pressed=true] { background: var(--takeaway-bg); border-color: var(--sage); color: var(--sage); }
+.pixel-pick button { width: 54px; height: 54px; border-radius: 5px; font: 12px 'JetBrains Mono', monospace; }
+.pixel-pick button[aria-pressed=true] { outline: 2px solid var(--strong); outline-offset: 1px; }
+.pixel-pick button:hover, .patch-view button:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.viz-card output { font-weight: 600; font-size: 14px; }

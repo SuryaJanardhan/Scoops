@@ -1,7 +1,7 @@
+import { ShapeLab, StrideLab } from './shape-lab'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
-import { PixelLab } from '@scoops/core/pixel-lab'
 
 function GradientLab() {
   const [rate, setRate] = useState(0.1)
@@ -45,7 +45,8 @@ function NeuronLab() {
 }
 
 createRoot(document.getElementById('root')!).render(<Course id="deep-learning" custom={(lesson) => {
+  if (lesson.id === 'tensors') return { body: <Reading lesson={lesson} visual={<ShapeLab />} /> }
+  if (lesson.id === 'convolution') return { body: <Reading lesson={lesson} visual={<StrideLab />} /> }
   if (lesson.id === 'neuron-relu') return { body: <Reading lesson={lesson} visual={<NeuronLab />} /> }
   if (lesson.id === 'backpropagation') return { body: <Reading lesson={lesson} visual={<GradientLab />} /> }
-  if (lesson.id === 'convolution') return { body: <Reading lesson={lesson} visual={<PixelLab />} /> }
 }} />)

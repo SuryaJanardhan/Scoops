@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Check, ChevronDown, PanelLeft, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { readingQuestions } from './reading-questions'
 import { subjectIntros } from './subject-intros'
 import { Header } from './ui'
 import { currentLesson, lessonHref, subjects, type Lesson, type SubjectId } from './catalog.mjs'
@@ -68,20 +69,21 @@ export function Reading({ lesson, override, controls, narrative, visual }: {
   if (!paragraphs || !example) return null
   const [intro, definition, mechanics, caveat] = paragraphs
   const flow = lessonFlow(lesson.id)
+  const question = readingQuestions[`${lesson.subjectId}/${lesson.id}`] ?? readingQuestions[lesson.id]
+  const animated = example.mode === 'trace' && !visual
   return <>
     <p className="lesson-intro">{narrative?.intro ?? intro}</p>
     <section className="lesson-basics"><h2>The Basic Idea</h2><p>{definition}</p></section>
+    {question && <p className="reading-question">{question}</p>}
     {controls}
     {visual}
     {flow && !visual && <Flowchart {...flow} />}
+    {animated && <Trace key={JSON.stringify(example)} example={example} lessonId={lesson.id} />}
     <section className="lesson-section"><h2>Walk Through the Example</h2><p>{narrative?.mechanics ?? mechanics}</p>
-      {example.mode === 'trace' && !visual ? <>
-        <Trace key={JSON.stringify(example)} example={example} lessonId={lesson.id} />
-        <details className="trace-history">
+      {animated ? <details className="trace-history">
           <summary>Compare All Events</summary>
           <ExampleTable example={example} />
-        </details>
-      </> : <ExampleTable example={example} />}
+        </details> : <ExampleTable example={example} />}
     </section>
     {lesson.sections?.map(({ title, text }) => <section className="lesson-section" key={title}><h2>{title}</h2><p>{text}</p></section>)}
     <aside className="lesson-takeaway"><h2>What to Watch For</h2><p>{caveat}</p></aside>

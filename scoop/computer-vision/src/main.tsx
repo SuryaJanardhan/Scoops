@@ -1,3 +1,4 @@
+import { PixelPicker, EdgeLab } from './vision-labs'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
@@ -49,8 +50,10 @@ function ThresholdMask() {
 }
 
 createRoot(document.getElementById('root')!).render(<Course id="computer-vision" custom={(lesson) => {
-  if (lesson.id === 'spatial-filters' || lesson.id === 'edges-canny') {
-    return { body: <Reading lesson={lesson} visual={<PixelLab initial={lesson.id === 'spatial-filters' ? 'Box blur' : 'Vertical edge'} />} /> }
+  if (lesson.id === 'pixels-channels') return { body: <Reading lesson={lesson} visual={<PixelPicker />} /> }
+  if (lesson.id === 'edges-canny') return { body: <Reading lesson={lesson} visual={<EdgeLab />} /> }
+  if (lesson.id === 'spatial-filters') {
+    return { body: <Reading lesson={lesson} visual={<PixelLab initial="Box blur" />} /> }
   }
   if (lesson.id === 'threshold-morphology') return { body: <Reading lesson={lesson} visual={<ThresholdMask />} /> }
   if (lesson.id === 'iou-precision-recall') return { body: <Reading lesson={lesson} visual={<BoxOverlap />} /> }

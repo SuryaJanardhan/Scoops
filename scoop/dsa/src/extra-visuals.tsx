@@ -1,56 +1,42 @@
 import { useState } from 'react'
 
 export function DijkstraGraph() {
-  const [step, setStep] = useState(0)
-  const states = [
-    { pop: 'A (0)', dist: { A: '0', B: '∞', C: '∞', D: '∞' }, note: 'Start at source A. Distance to A is 0; all others start at ∞.' },
-    { pop: 'A → relax B, C', dist: { A: '0', B: '4', C: '1', D: '∞' }, note: 'Edges A→B (4) and A→C (1) improve B and C. Push (1, C) and (4, B).' },
-    { pop: 'C (1) → relax B, D', dist: { A: '0', B: '3', C: '1', D: '6' }, note: 'Pop C (smallest = 1). Path A→C→B (1+2=3) beats A→B (4)!' },
-    { pop: 'B (3) → relax D', dist: { A: '0', B: '3', C: '1', D: '4' }, note: 'Pop B (3). Path A→C→B→D (3+1=4) beats A→C→D (6). All settled!' },
-  ]
-  const s = states[step]
+  const [via, setVia] = useState(1)
+  const cost = 2 + via
+  const useB = cost <= 5
+  const direct = cost >= 5
   return <figure className="viz-card">
-    <div className="viz-head">
-      <strong>Dijkstra Shortest-Path Relaxation</strong>
-      <div className="viz-tabs" role="group" aria-label="Dijkstra step">
-        {states.map((_, i) => <button key={i} type="button" className="viz-tab" aria-pressed={step === i} onClick={() => setStep(i)}>Step {i + 1}</button>)}
-      </div>
-    </div>
-    <svg viewBox="0 0 560 130" style={{ width: '100%', height: 'auto', display: 'block', background: 'var(--section-well)', borderRadius: 9, border: '1px solid var(--line)' }}>
-      {[
-        { x1: 80, y1: 65, x2: 240, y2: 30, w: 4 },
-        { x1: 80, y1: 65, x2: 240, y2: 100, w: 1 },
-        { x1: 240, y1: 100, x2: 240, y2: 30, w: 2 },
-        { x1: 240, y1: 30, x2: 460, y2: 65, w: 1 },
-        { x1: 240, y1: 100, x2: 460, y2: 65, w: 5 },
-      ].map((e, i) => <g key={i}>
-        <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} stroke="var(--line)" strokeWidth="2" />
-        <text x={(e.x1 + e.x2) / 2} y={(e.y1 + e.y2) / 2 - 5} textAnchor="middle" fill="var(--ochre)" fontSize="11" fontWeight="700">{e.w}</text>
-      </g>)}
-      {[
-        { k: 'A', x: 80, y: 65 }, { k: 'B', x: 240, y: 30 },
-        { k: 'C', x: 240, y: 100 }, { k: 'D', x: 460, y: 65 },
-      ].map((n) => <g key={n.k}>
-        <circle cx={n.x} cy={n.y} r="20" fill="var(--bg)" stroke={s.dist[n.k as keyof typeof s.dist] === '∞' ? 'var(--line)' : 'var(--sage)'} strokeWidth="2.5" />
-        <text x={n.x} y={n.y + 4} textAnchor="middle" fill="var(--strong)" fontSize="13" fontWeight="700">{n.k}:{s.dist[n.k as keyof typeof s.dist]}</text>
-      </g>)}
+    <figcaption>When Does the Detour Through B Win?</figcaption>
+    <p className="viz-note">The number on each road is its cost. The highlighted roads give a cheapest path from A to C. Change the cost of the last road to see when the answer changes.</p>
+    <label className="lab-range">B to C · {via}
+      <input type="range" min="1" max="6" value={via} onChange={event => setVia(Number(event.target.value))} />
+    </label>
+    <svg viewBox="0 0 320 144" role="img" aria-label={`Direct route costs 5. Via B costs ${cost}.`}>
+      <path d="M34 110 L160 29 L286 110" fill="none" stroke={useB ? 'var(--sage)' : 'var(--muted)'} strokeWidth={useB ? 4 : 1} />
+      <path d="M34 110 H286" stroke={direct ? 'var(--sage)' : 'var(--muted)'} strokeWidth={direct ? 4 : 1} />
+      <g textAnchor="middle" fontSize="14" fill="var(--strong)">
+        <text x="82" y="58">2</text><text x="238" y="58">{via}</text><text x="160" y="133">5</text>
+        {['A','B','C'].map((label,i) => <g key={label} transform={`translate(${34 + i*126},${i===1 ? 29 : 110})`}>
+          <circle r="20" fill="var(--surface)" stroke="var(--accent)" strokeWidth="2" /><text y="5">{label}</text>
+        </g>)}
+      </g>
     </svg>
-    <dl className="viz-hud">
-      <div><dt>Action</dt><dd>{s.pop}</dd></div>
-      <div><dt>dist[A,B,C,D]</dt><dd>{`${s.dist.A}, ${s.dist.B}, ${s.dist.C}, ${s.dist.D}`}</dd></div>
-    </dl>
-    <p className="viz-note">{s.note}</p>
+    <p role="status" className="viz-note">A → B → C costs 2 + {via} = {cost}. {cost === 5 ? 'Both routes tie.' : useB ? 'Replace the tentative distance of 5 with '+cost+'.' : 'Keep the direct route at 5.'} The worked example below uses B → C = 1.</p>
   </figure>
 }
 
 const winArr = [2, 3, 1, 2, 4, 3]
 export function SlidingWindowBar() {
-  const [step, setStep] = useState(2)
+  const [step, setStep] = useState(0)
   const states = [
     { l: 0, r: 2, note: 'Sum 6 < 7: expand right pointer.' },
     { l: 0, r: 3, note: 'Sum 8 ≥ 7: record len 4, try shrinking left.' },
     { l: 1, r: 3, note: 'Sum 6 < 7: stop shrinking, expand right.' },
-    { l: 4, r: 5, note: 'Best window [4, 3] has sum 7 and length 2!' },
+    { l: 1, r: 4, note: 'Add 4 to reach 10. Try dropping 3.' },
+    { l: 2, r: 4, note: 'The sum is exactly 7. The best length so far is 3.' },
+    { l: 3, r: 4, note: 'Removing 1 leaves 6. Expand again.' },
+    { l: 3, r: 5, note: 'Adding 3 gives 9. Removing 2 still leaves 7.' },
+    { l: 4, r: 5, note: 'The pair [4, 3] sums to 7. No single value reaches 7, so length 2 is optimal.' },
   ]
   const s = states[step]
   const sum = winArr.slice(s.l, s.r + 1).reduce((a, b) => a + b, 0)
@@ -58,7 +44,7 @@ export function SlidingWindowBar() {
     <div className="viz-head">
       <strong>Sliding Window (Target Sum ≥ 7)</strong>
       <div className="viz-tabs" role="group" aria-label="Window step">
-        {states.map((_, i) => <button key={i} type="button" className="viz-tab" aria-pressed={step === i} onClick={() => setStep(i)}>Step {i + 1}</button>)}
+        {states.map(({ l, r }, i) => <button key={i} type="button" className="viz-tab" aria-pressed={step === i} onClick={() => setStep(i)}>Indices {l}–{r}</button>)}
       </div>
     </div>
     <div className="arr-bar">

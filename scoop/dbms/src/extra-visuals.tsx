@@ -11,9 +11,9 @@ export function AriesReplay() {
     { lsn: 60, text: 'CRASH ⚡', role: 'crash' },
   ]
   const notes = {
-    analysis: 'Scans forward from the last checkpoint to find T1 committed and T2 active (loser) + dirty page P2.',
+    analysis: 'Read the log in order. T1 committed. T2 was still active at the crash. Both updates may need recovery.',
     redo: 'Replays logged history forward; skips pages whose disk pageLSN >= record LSN, reapplies missing updates.',
-    undo: 'Walks backward for loser T2 only, undoes LSN 50 on P2, and writes a CLR so recovery stays crash-safe.',
+    undo: 'Walk backward through T2. Undo its change at log sequence number 50 and write a compensation log record to mark that undo.',
   }
   return <figure className="viz-card">
     <div className="viz-head">
@@ -49,24 +49,15 @@ export function SlottedPage() {
         <button type="button" className="viz-tab" aria-pressed={compacted} onClick={() => setCompacted(true)}>After Compact</button>
       </div>
     </div>
-    <div className="arr-bar" style={{ justifyContent: 'stretch' }}>
-      <div className="arr-cell" data-zone="active" style={{ flex: 1 }}>
-        <small>Header</small>
-        <strong style={{ fontSize: 12 }}>freePtr={compacted ? 640 : 670}</strong>
-      </div>
-      <div className="arr-cell" data-zone="mid" style={{ flex: 1 }}>
-        <small>Slot Dir →</small>
-        <strong style={{ fontSize: 12 }}>Slot 2 → {compacted ? 640 : 670}</strong>
-      </div>
-      <div className="arr-cell" data-zone="discard" style={{ flex: 1 }}>
-        <small>Free Space</small>
-        <strong style={{ fontSize: 12 }}>Grows inward</strong>
-      </div>
-      <div className="arr-cell" data-zone="found" style={{ flex: 1 }}>
-        <small>← Row Bytes</small>
-        <strong style={{ fontSize: 12 }}>RID (17, 2) stable!</strong>
-      </div>
-    </div>
-    <p className="viz-note">Indexes store <code>RID (page, slot)</code>, not byte offsets. Compaction can slide row bytes and update Slot 2 without breaking any index.</p>
+    <svg role="img" className="illust-svg" viewBox="0 0 360 168" aria-label={`Page 17, slot 2 points to byte ${compacted ? 670 : 800}`}>
+      <rect x="10" y="12" width="340" height="144" rx="10" fill="var(--section-well)" stroke="var(--line)" />
+      <text x="24" y="35" fill="var(--strong)" fontSize="13">Page 17 · slot directory</text>
+      <rect x="24" y="46" width="139" height="30" rx="5" fill="var(--note-bg)" stroke="var(--accent)" />
+      <text x="34" y="65" fill="var(--strong)" fontSize="12">Slot 2 → {compacted ? 670 : 800}</text>
+      <path d={`M94 76 V96 H${compacted ? 163 : 273} V115`} fill="none" stroke="var(--accent)" strokeWidth="2" />
+      <rect x={compacted ? 110 : 220} y="115" width="106" height="29" rx="4" fill="var(--takeaway-bg)" stroke="var(--sage)"/>
+      <text x={compacted ? 163 : 273} y="134" textAnchor="middle" fontSize="12" fill="var(--strong)">Row bytes</text>
+    </svg>
+    <p className="viz-note">The record ID stays <code>(17, 2)</code>. The slot points to byte {compacted ? 670 : 800}. The drawing shows the move at an enlarged scale.</p>
   </figure>
 }

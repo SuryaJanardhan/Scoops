@@ -28,13 +28,13 @@ export function CidrSplitter() {
       </div>
     </div>
     <div className="cidr-bar">
-      {blocks.slice(0, 8).map((b) => (
-        <button key={b.index} type="button" className="cidr-block" data-selected={active.index === b.index} onClick={() => setSelected(b.index)}>
+      {blocks.map((b) => (
+        <button key={b.index} type="button" className="cidr-block" data-selected={active.index === b.index} aria-pressed={active.index === b.index} onClick={() => setSelected(b.index)}>
           .{b.start & 255}–.{b.end & 255}
           <small>/{prefix} ({size} IPs)</small>
         </button>
       ))}
-      {blocks.length > 8 && <div className="cidr-block"><small>+{blocks.length - 8} more /{prefix} blocks</small></div>}
+
     </div>
     <dl className="viz-hud">
       <div><dt>Subnets Created</dt><dd>{count}</dd></div>
@@ -49,10 +49,10 @@ export function CidrSplitter() {
 export function TcpLadder({ cSeq, sSeq }: { cSeq: number; sSeq: number }) {
   const rows = [
     { dir: 'c2s', label: `SYN · seq=${cSeq}`, c: 'SYN-SENT', s: 'LISTEN → SYN-RCVD' },
-    { dir: 's2c', label: `SYN-ACK · seq=${sSeq}, ack=${cSeq + 1}`, c: 'ESTABLISHED', s: 'SYN-RCVD' },
-    { dir: 'c2s', label: `ACK · ack=${sSeq + 1}`, c: 'ESTABLISHED', s: 'ESTABLISHED' },
-    { dir: 'c2s', label: `DATA (100 B) · seq=${cSeq + 1}`, c: 'Data in flight', s: `Expects ${cSeq + 101}` },
-    { dir: 's2c', label: `ACK · ack=${cSeq + 101}`, c: '100 B confirmed', s: 'Delivered to app' },
+    { dir: 's2c', label: `SYN-ACK · seq=${sSeq}, ack=${(cSeq + 1) >>> 0}`, c: 'ESTABLISHED', s: 'SYN-RCVD' },
+    { dir: 'c2s', label: `ACK · ack=${(sSeq + 1) >>> 0}`, c: 'ESTABLISHED', s: 'ESTABLISHED' },
+    { dir: 'c2s', label: `DATA (100 B) · seq=${(cSeq + 1) >>> 0}`, c: 'Data in flight', s: `Expects ${(cSeq + 101) >>> 0}` },
+    { dir: 's2c', label: `ACK · ack=${(cSeq + 101) >>> 0}`, c: '100 B confirmed', s: 'Delivered to app' },
   ] as const
   return <figure className="viz-card">
     <div className="viz-head"><strong>TCP 3-Way Handshake &amp; First Data Flight</strong></div>

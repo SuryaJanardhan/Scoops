@@ -36,7 +36,7 @@ export const subjects = [
 ].map((subject) => ({
   ...subject,
   lessons: subject.groups.flatMap((group) => group.lessons.map((lesson) => ({
-    ...lesson, group: group.title, topic: group.topic,
+    ...lesson, subjectId: subject.id, group: group.title, topic: group.topic,
   }))),
 }))
 

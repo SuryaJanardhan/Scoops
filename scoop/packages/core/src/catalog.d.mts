@@ -3,6 +3,7 @@ export type SubjectId = 'os' | 'cn' | 'dbms' | 'sql' | 'dsa' | 'docker' | 'kuber
 export interface Lesson extends Partial<Reading> {
   readonly id: string
   readonly title: string
+  readonly subjectId: SubjectId
   readonly group: string
   readonly topic: string
   readonly keywords?: string

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
-import { JoinMatcher, WindowFrameVisual } from './sql-visuals'
+import { PartitionLab, JoinMatcher, OrderWindow } from './sql-visuals'
 import { LogicalPipeline, NullTruthWidget } from './extra-visuals'
 
 type Result = { columns: string[]; values: (string | number | null)[][]; limited: boolean }
@@ -101,9 +101,10 @@ function Exercise({ prompt, starter, solution }: { prompt: string; starter: stri
 }
 
 createRoot(document.getElementById('root')!).render(<Course id="sql" custom={(lesson) => {
-  if (lesson.id === 'outer-joins' || lesson.id === 'inner-cross-join') return { body: <Reading lesson={lesson} visual={<JoinMatcher />} /> }
-  if (lesson.id === 'lag-lead-running-totals' || lesson.id === 'over-partition') return { body: <Reading lesson={lesson} visual={<WindowFrameVisual />} /> }
-  if (lesson.id === 'sql-logical-order' || lesson.id === 'group-by-having') return { body: <Reading lesson={lesson} visual={<LogicalPipeline />} /> }
+  if (lesson.id === 'outer-joins' || lesson.id === 'inner-cross-join') return { body: <Reading lesson={lesson} visual={<JoinMatcher initial={lesson.id === 'inner-cross-join' ? 'INNER' : 'LEFT'} />} /> }
+  if (lesson.id === 'over-partition') return { body: <Reading lesson={lesson} visual={<PartitionLab />} /> }
+  if (lesson.id === 'lag-lead-running-totals') return { body: <Reading lesson={lesson} visual={<OrderWindow />} /> }
+  if (lesson.id === 'sql-logical-order' || lesson.id === 'group-by-having') return { body: <Reading lesson={lesson} visual={<LogicalPipeline aggregate={lesson.id === 'group-by-having'} />} /> }
   if (lesson.id === 'null-three-valued-logic') return { body: <Reading lesson={lesson} visual={<NullTruthWidget />} /> }
 }} practice={(items) => <section className="lesson-section">
   <h2>SQL Practice</h2>

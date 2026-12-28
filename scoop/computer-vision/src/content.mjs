@@ -7,7 +7,7 @@ export const computerVisionGroups = readCourse(`
 ? Which operation removes part of the field of view? | Cropping | Reordering channels | Changing numeric precision | A crop selects a smaller region.
 ? A red object appears blue after loading. What should you check first? | RGB versus BGR channel order | Classifier batch size | Horizontal field of view | Swapping the first and last color channels exchanges red and blue.
 ### pixels-channels | Pixels, RGB & Coordinates
-Zoom in on a photo of a red sign. At the smallest scale you find a grid of samples, each carrying brightness or color values.
+Look at a red mark in the image. To describe it to a program you need two things, its location and the amount of red, green and blue at that location.
 Computer vision extracts information from images or video. A pixel is one sample at a location. A grayscale pixel has one intensity, while an RGB pixel has red, green and blue channels.
 With the origin in the top-left corner, x increases to the right and y increases downward. In a row-major image array, access a point as image[y, x]. The RGB triple (255, 0, 0) is red in a standard eight-bit representation.
 Check the channel convention when passing images between libraries. OpenCV commonly loads color images in BGR order, while many displays expect RGB.

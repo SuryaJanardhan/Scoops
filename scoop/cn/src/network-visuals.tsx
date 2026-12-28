@@ -92,20 +92,32 @@ export function NetworkModelsLesson() {
 }
 
 function LinkPlans() {
-  return <figure className="link-plans">
-    <figcaption>Two Ways to Share the Same 10 Mb/s Link</figcaption>
-    <div>
-      <h3>Reserve Two Lanes</h3>
-      <div className="link-capacity" aria-label="A and B each have 5 megabits per second reserved">
-        <span>A · 5 Mb/s</span><span>B · 5 Mb/s</span>
-      </div>
-      <p>A sends up to 5 Mb/s through its lane. B’s lane stays reserved for B, even when B sends nothing.</p>
+  const [sending, setSending] = useState(0)
+  const requests = [[8, 0], [8, 4], [0, 0]][sending]
+  const [a, b] = requests
+  const queue = sending === 2 ? 2 : 0
+  const shared = Math.min(10, a + b + queue)
+  const reserved = Math.min(5, a) + Math.min(5, b)
+  return <figure className="viz-card">
+    <figcaption>Who Can Use the Spare Capacity?</figcaption>
+    <p className="viz-note">Each bar represents 10 megabits of capacity in one second. Select a traffic pattern to compare the two policies.</p>
+    <div className="viz-tabs" role="group" aria-label="Traffic pattern">
+      {['A alone', 'A and B', 'Drain the backlog'].map((label, index) =>
+        <button key={label} className="viz-tab" type="button" aria-pressed={sending === index} onClick={() => setSending(index)}>{label}</button>)}
     </div>
-    <div>
-      <h3>Use One Shared Lane</h3>
-      <div className="link-capacity" data-shared="true"><span>A’s and B’s packets · 10 Mb/s total</span></div>
-      <p>Both senders use the same lane. A packet waits in a queue if the link is busy.</p>
+    <div className="capacity-demo">
+      <strong>Reserved · {reserved} Mb transmitted</strong>
+      <div className="reserved-link">{requests.map((amount,i) => <span key={i}>
+        <i style={{ width: Math.min(amount,5) * 20 + '%' }} />{i === 0 ? 'A' : 'B'} · {Math.min(amount,5)} of 5
+      </span>)}</div>
+      <strong>Shared · {shared} Mb transmitted</strong>
+      <div className="shared-link"><span><i style={{width: shared * 10 + '%'}} />{shared} of 10</span></div>
     </div>
+    <p className="viz-note" role="status">{[
+      'A offers 8 Mb. Reserving half the link for B leaves 3 Mb of A’s data waiting. Sharing lets all 8 Mb through.',
+      'A and B offer 12 Mb together. The shared link sends 10 and queues 2. The two reserved lanes send 5 and 4.',
+      'Both senders stop. The shared link clears its 2 Mb backlog in 0.2 seconds. The reserved lanes here show no new traffic.',
+    ][sending]}</p>
   </figure>
 }
 

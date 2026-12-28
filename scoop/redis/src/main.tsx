@@ -1,10 +1,12 @@
 import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
 import { CodeExamples } from '@scoops/core/code-examples'
-import { CacheAsideVisual, EvictionPolicyVisual } from './redis-visuals'
+import { ExpiryLab, WindowLimitLab, CacheAsideVisual, EvictionPolicyVisual } from './redis-visuals'
 import { redisSnippets } from './snippets'
 
 const visuals = {
+  'redis-basics-strings': <ExpiryLab />,
+  'redis-rate-limiting': <WindowLimitLab />,
   'cache-aside-invalidation': <CacheAsideVisual />,
   'rdb-aof-persistence': <EvictionPolicyVisual />,
 } as Record<string, React.ReactNode>

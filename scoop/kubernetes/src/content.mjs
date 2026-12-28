@@ -7,10 +7,10 @@ export const k8sGroups = readCourse(`
 ? What happens when a Pod crashes inside a Deployment configured with replicas: 3? | The controller notices live count dropped to 2 and schedules a replacement Pod | All three Pods are permanently deleted | The Ingress rewrites YAML back to replicas: 2 | Kubernetes constantly reconciles actual state toward desired state.
 ? You run kubectl apply on a new Deployment, and the Pod stays stuck in Pending. Which control-plane component has not placed it yet? | The kube-scheduler | kube-proxy | The Ingress controller | Scheduling assigns a Pod to a specific worker node with enough capacity.
 ### k8s-architecture | Control Plane & Worker Nodes
-Think of a busy shipping port. The control tower (control plane) checks the master clipboard (etcd), assigns incoming containers to open dock cranes (worker nodes), and continuously sends replacement cranes whenever one breaks down. Workers simply run the cargo they are assigned.
-A Kubernetes cluster splits into a control plane (the brain that stores desired state in etcd, exposes the API server, schedules Pods with kube-scheduler, and runs reconciliation loops via controller-manager) and worker nodes (machines running kubelet, kube-proxy, and a container runtime such as containerd).
-Follow the trace below when you submit kubectl apply for 3 replicas. The API server validates and writes the desire into etcd. The controller-manager notices 0 running Pods versus 3 desired and creates 3 Pod objects. The kube-scheduler assigns each Pod to a worker node, and each node's kubelet pulls the image and starts the container.
-Never talk to worker nodes directly to edit running containers. Manual fixes get overwritten immediately by the control plane's reconciliation loop, always update the declarative YAML in the API server instead.
+Your app needs three running copies. In Kubernetes, each copy here runs in a Pod, a group of containers that share a network address. A worker node is a machine that can run Pods.
+Kubernetes manages a group of machines called a cluster. The control plane records what should be running and coordinates changes. Worker nodes run the containers. A controller repeatedly compares the desired state with what exists and acts on the difference. This is called reconciliation.
+When you apply a Deployment for three replicas, the API server stores the configuration in etcd, the cluster’s data store. Controllers create the missing Pod records. The scheduler assigns each Pod to a node. The node’s agent, called the kubelet, starts the containers. A Pod may still need time to become ready to serve requests.
+A failed container can restart inside its existing Pod. When an entire Pod disappears, its controller can create a replacement. Watch the difference between a Pod being created and one that can serve traffic.
 @ trace | How a Deployment reaches 3 running Pods | Step | Control Plane | Worker Nodes | Live Replicas
 kubectl apply | API server saves desired=3 in etcd | Waiting | 0 / 3
 Reconcile | Controller creates 3 Pod objects | Waiting | 0 / 3
@@ -32,10 +32,10 @@ Canary rollout | Manual traffic split | Shared label routes subset seamlessly
 ? Why do Deployments manage Pods through a ReplicaSet instead of creating Pods directly? | ReplicaSets track versioned Pod templates so rollouts and rollbacks stay clean | Pods cannot run on Linux without a ReplicaSet binary | Services refuse to route to Deployments | Each rollout creates a new ReplicaSet and shifts counts gradually.
 ? During a rolling update, your new Pod starts returning HTTP 500 on startup before its cache warms up. Which setting stops users from seeing errors? | Configure a readinessProbe so traffic waits until the Pod reports ready | Remove maxUnavailable from the Deployment | Increase CPU limits by 10x | Kubernetes only routes traffic to Pods passing readiness checks.
 ### deployments-rollouts | ReplicaSets & Deployments
-Imagine swapping out three old cash registers in a busy store during rush hour. You never unplug all three at once and tell customers to leave. You plug in one new register, verify it prints receipts, redirect customers to it, and only then unplug an old one.
-A ReplicaSet guarantees a specified number of identical Pod copies stay running. A Deployment sits one level above ReplicaSets to manage declarative updates, gradually scaling up a new versioned ReplicaSet while scaling down the old one for zero-downtime rolling updates and instant rollbacks.
-Follow the trace below for a v1 → v2 rollout with 3 replicas. The Deployment creates a new ReplicaSet (v2), starts 1 v2 Pod, and waits until it becomes Ready. Once ready, it terminates 1 v1 Pod and repeats until all 3 replicas run v2. If v2 fails health checks, rollback scales v1 right back up.
-Always pin explicit image tags (like api:v2.4.1) instead of latest. Using latest makes rollbacks ambiguous and hides which exact build is running across your cluster nodes.
+Three copies of v1 are serving customers. You want to replace them with v2 without sending requests to a copy that is still starting.
+A ReplicaSet works to maintain a chosen number of Pods. A Deployment manages ReplicaSets as the application changes. A rolling update replaces old Pods gradually while checking that enough capacity stays available.
+Here the desired count is three, and the rollout permits one extra Pod. Start one v2 Pod and wait for it to become ready. Retire one v1 Pod, then repeat. If the new Pod never becomes ready, the rollout can stall. An operator or deployment system can then choose to roll back.
+Readiness determines which copies can receive traffic. A running process may still be loading data. A failed rollout does not automatically restore the previous release.
 @ trace | Zero-downtime rolling update (v1 → v2) | Step | ReplicaSet v1 | ReplicaSet v2 | Users See
 Steady state | 3 Ready | 0 | 100% v1
 Step 1 | 3 Ready | 1 Starting → Ready | ~75% v1, 25% v2
@@ -86,7 +86,7 @@ Secret | Base64 in etcd (encrypt at rest!) | Passwords, tokens, TLS certs | With
 ### requests-limits-hpa | Requests, Limits & Horizontal Autoscaling
 Picture renting a desk at a coworking space. Your guaranteed desk space (request) is reserved strictly for you even when the office fills up. The ceiling on how many spare chairs you can borrow during a burst (limit) stops one team from taking over the whole floor.
 Resource requests tell kube-scheduler how much CPU and memory to reserve for a Pod on a node. Resource limits cap how much a running container may consume (CPU gets throttled when hit; memory triggers an OOMKill exit code 137). A HorizontalPodAutoscaler (HPA) automatically adds or removes Pod replicas based on observed metrics like CPU utilization.
-Follow the trace as traffic spikes on an API Deployment with CPU request 250m and target utilization 70%. When average CPU climbs to 210m (84%), the HPA scales replicas from 2 to 4, distributing load until usage settles back under target.
+Follow the trace as traffic spikes on an API Deployment with CPU request 250m and target utilization 70%. When average CPU climbs to 210m (84%), the first estimate is 2 × 84 ÷ 70 = 2.4, rounded up to 3 replicas. If demand stays high, a later measurement can lead to a fourth replica. The example shows the pool after that additional adjustment.
 Never skip setting memory requests and limits in production, one leaking container without a memory limit can trigger the node's OOM killer and knock unrelated healthy Pods off the same machine.
 @ trace | HPA scaling on a traffic spike (target 70% CPU) | Step | Traffic | Avg CPU vs Request (250m) | Replicas
 Calm | 100 req/s | 100m (40%) | 2

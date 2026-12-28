@@ -17,7 +17,7 @@ function BPlusSplit({ lesson }: { lesson: Lesson }) {
       <legend>Insert a Key Into the Full Leaf</legend>
       {[5, 15, 25, 35].map((key) => <label key={key}><input type="radio" name="btree-key" checked={key === inserted}
         onChange={() => setInserted(key)} /> {key}</label>)}
-    </fieldset>} visual={<BPlusVisual inserted={inserted} />} override={{
+    </fieldset>} visual={<BPlusVisual inserted={inserted} sorted={values} />} override={{
       mode: 'trace', caption: `The leaf holds three keys. Insert ${inserted} and copy the least key of the new right leaf to the parent.`,
       columns: ['Event', 'Parent', 'Left Leaf', 'Right Leaf'],
       rows: [

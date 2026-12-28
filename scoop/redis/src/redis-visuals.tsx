@@ -1,3 +1,4 @@
+import { IllustrationStage, FlowPath, IllustNode } from '@scoops/core/illustrations'
 import { useState } from 'react'
 
 type CacheMode = 'hit' | 'miss' | 'invalidate' | 'expired'
@@ -57,6 +58,17 @@ export function CacheAsideVisual() {
         <button type="button" className="viz-tab" aria-pressed={mode === 'expired'} onClick={() => setMode('expired')}>TTL Expired</button>
       </div>
     </div>
+    <IllustrationStage label={mode === 'hit' ? 'A cached read' : mode === 'invalidate' ? 'Write, then invalidate' : 'Read and refill'}>
+      <svg viewBox="0 0 410 212" className="illust-svg" role="img" aria-label={state.note}>
+        <FlowPath id="cache-check" d="M92 77 L168 77" label={mode === 'invalidate' ? '2 · DEL' : '1 · GET'} labelX={130} labelY={58} tone="accent" />
+        <FlowPath id="cache-database" d="M66 112 C66 203 344 203 344 112" active={mode !== 'hit'} dashed={mode === 'hit'}
+          label={mode === 'hit' ? 'No database read' : mode === 'invalidate' ? '1 · UPDATE' : '2 · SELECT'} labelX={205} labelY={183}/>
+        {(mode === 'miss' || mode === 'expired') && <FlowPath id="cache-return" d="M319 52 Q258 1 205 43" label="3 · refill via app" labelX={258} labelY={19} tone="ochre" />}
+        <IllustNode x={60} y={77} icon="app" title="Application" tone="accent" iconSize={38}/>
+        <IllustNode x={200} y={77} icon="ram" title="Redis" sub={mode === 'hit' ? 'Price found' : mode === 'invalidate' ? 'Key removed' : 'Refilled'} tone="sage" iconSize={38}/>
+        <IllustNode x={350} y={77} icon="database" title="Postgres" active={mode !== 'hit'} tone="ochre" iconSize={38}/>
+      </svg>
+    </IllustrationStage>
     <div className="arr-bar">
       <div className="arr-cell" data-zone="active" style={{ textAlign: 'left', padding: '10px 12px' }}>
         <small>APP SERVER</small>
@@ -149,5 +161,39 @@ export function EvictionPolicyVisual() {
       <div><dt>Incoming Write</dt><dd>{info.impact}</dd></div>
     </dl>
     <p className="viz-note">{info.note}</p>
+  </figure>
+}
+
+export function ExpiryLab() {
+  const [seconds, setSeconds] = useState(20)
+  const ttl = Math.max(0, 60 - seconds)
+  return <figure className="viz-card">
+    <figcaption><code>SET product:99 42 EX 60</code></figcaption>
+    <p className="viz-note">The command writes a price of 42 and gives the copy 60 seconds to live. Move the clock past the expiry time.</p>
+    <label className="lab-range">Time since write · {seconds} s
+      <input type="range" min="0" max="90" value={seconds} onChange={event => setSeconds(Number(event.target.value))} />
+    </label>
+    <div className="scene-meter"><span>Time remaining</span><strong>{ttl} s</strong><div><i style={{width: ttl / 60 * 100 + '%'}} /></div></div>
+    <dl className="viz-hud" aria-live="polite">
+      <div><dt>GET product:99</dt><dd>{ttl ? '42' : 'nil'}</dd></div>
+      <div><dt>Application</dt><dd>{ttl ? 'Return cached price' : 'Read the database'}</dd></div>
+    </dl>
+  </figure>
+}
+
+export function WindowLimitLab() {
+  const [delay, setDelay] = useState(2)
+  const allowed = delay >= 60
+  return <figure className="viz-card">
+    <figcaption>Five Requests per Minute</figcaption>
+    <p className="viz-note">Five requests arrive at second 59. A second burst of five arrives after the delay you choose. Each square represents one request from the second burst.</p>
+    <label className="lab-range">Delay between bursts · {delay} s
+      <input type="range" min="1" max="65" value={delay} onChange={event => setDelay(Number(event.target.value))} />
+    </label>
+    {['Fixed minute', 'Sliding 60 seconds'].map((label, i) => <div key={label}>
+      <strong>{label}</strong>
+      <div className="request-strip">{Array.from({length:5},(_,index) => <span key={index} data-pass={i===0||allowed}>{i===0||allowed?'Allow':'429'}</span>)}</div>
+    </div>)}
+    <p className="viz-note" role="status">The fixed counter reset at 60 seconds. {allowed ? 'The first burst has also left the sliding window.' : 'All five earlier requests are still in the sliding window. The client must wait.'}</p>
   </figure>
 }
