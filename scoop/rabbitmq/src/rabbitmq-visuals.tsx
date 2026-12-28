@@ -4,9 +4,9 @@ type ExchangeType = 'direct' | 'fanout' | 'topic'
 type RoutingKey = 'order.paid' | 'user.signup'
 
 const QUEUES = [
-  { id: 'billing', label: 'billing_q', directKey: 'order.paid', topicPrefix: 'order.' },
-  { id: 'analytics', label: 'analytics_q', directKey: 'user.signup', topicPrefix: 'order.' },
-  { id: 'email', label: 'email_q', directKey: 'user.signup', topicPrefix: 'user.' },
+  { id: 'billing', label: 'billing_q', directKey: 'order.paid', topicPrefix: 'order.', why: 'Processes payments & invoices' },
+  { id: 'analytics', label: 'analytics_q', directKey: 'user.signup', topicPrefix: 'order.', why: 'Tracks order metrics' },
+  { id: 'email', label: 'email_q', directKey: 'user.signup', topicPrefix: 'user.', why: 'Sends welcome emails' },
 ]
 
 function matches(exchange: ExchangeType, routingKey: RoutingKey, q: (typeof QUEUES)[number]) {
@@ -23,43 +23,55 @@ export function ExchangeRouterVisual() {
   return (
     <figure className="viz-card">
       <div className="viz-head">
-        <strong>Exchange Routing Simulator</strong>
+        <strong>How RabbitMQ Routes a Message (Exchange → Queues)</strong>
         <div className="viz-tabs" role="group" aria-label="Exchange type">
           <button type="button" className="viz-tab" aria-pressed={exchange === 'direct'} onClick={() => setExchange('direct')}>Direct</button>
           <button type="button" className="viz-tab" aria-pressed={exchange === 'fanout'} onClick={() => setExchange('fanout')}>Fanout</button>
-          <button type="button" className="viz-tab" aria-pressed={exchange === 'topic'} onClick={() => setExchange('topic')}>Topic (order.*)</button>
+          <button type="button" className="viz-tab" aria-pressed={exchange === 'topic'} onClick={() => setExchange('topic')}>Topic (*)</button>
         </div>
       </div>
 
-      <div className="viz-tabs" role="group" aria-label="Routing key" style={{ marginBottom: 10 }}>
-        <button type="button" className="viz-tab" aria-pressed={routingKey === 'order.paid'} onClick={() => setRoutingKey('order.paid')}>Key: order.paid</button>
-        <button type="button" className="viz-tab" aria-pressed={routingKey === 'user.signup'} onClick={() => setRoutingKey('user.signup')}>Key: user.signup</button>
+      <div className="viz-tabs" role="group" aria-label="Routing key">
+        <button type="button" className="viz-tab" aria-pressed={routingKey === 'order.paid'} onClick={() => setRoutingKey('order.paid')}>Send key: order.paid</button>
+        <button type="button" className="viz-tab" aria-pressed={routingKey === 'user.signup'} onClick={() => setRoutingKey('user.signup')}>Send key: user.signup</button>
       </div>
 
-      <div className="arr-bar" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-        {QUEUES.map((q) => {
+      <svg viewBox="0 0 560 156" style={{ width: '100%', height: 'auto', display: 'block', background: 'var(--section-well)', borderRadius: 9, border: '1px solid var(--line)' }} role="img" aria-label="Producer sends message to exchange which routes to matching queues">
+        <rect x="16" y="54" width="110" height="48" rx="8" fill="var(--bg)" stroke="var(--ochre)" strokeWidth="1.6" />
+        <text x="71" y="75" textAnchor="middle" fill="var(--strong)" fontSize="11.5" fontWeight="700">Producer</text>
+        <text x="71" y="90" textAnchor="middle" fill="var(--ochre)" fontSize="9.5">{routingKey}</text>
+
+        <line x1="126" y1="78" x2="188" y2="78" stroke="var(--accent-strong)" strokeWidth="2" />
+        <polygon points="192,78 184,74 184,82" fill="var(--accent-strong)" />
+
+        <rect x="194" y="48" width="122" height="60" rx="8" fill="var(--note-bg)" stroke="var(--accent)" strokeWidth="1.8" />
+        <text x="255" y="73" textAnchor="middle" fill="var(--accent-strong)" fontSize="11" fontWeight="700">Exchange</text>
+        <text x="255" y="90" textAnchor="middle" fill="var(--strong)" fontSize="10.5">{exchange.toUpperCase()}</text>
+
+        {QUEUES.map((q, i) => {
           const hit = matches(exchange, routingKey, q)
-          const binding = exchange === 'fanout' ? 'all messages' : exchange === 'direct' ? q.directKey : `${q.topicPrefix}*`
-          return (
-            <div key={q.id} className="arr-cell" data-zone={hit ? 'found' : 'discard'}>
-              <small>{q.label}</small>
-              <strong style={{ fontSize: 12.5 }}>{hit ? 'RECEIVED' : 'SKIPPED'}</strong>
-              <small style={{ opacity: 0.8 }}>bind: {binding}</small>
-            </div>
-          )
+          const qy = 22 + i * 48
+          const binding = exchange === 'fanout' ? 'all' : exchange === 'direct' ? q.directKey : `${q.topicPrefix}*`
+          return <g key={q.id}>
+            <line x1="316" y1="78" x2="386" y2={qy + 17} stroke={hit ? 'var(--sage)' : 'var(--line)'} strokeWidth={hit ? '2.2' : '1.3'} strokeDasharray={hit ? undefined : '4 4'} />
+            <rect x="388" y={qy} width="154" height="34" rx="7" fill={hit ? 'var(--takeaway-bg)' : 'var(--bg)'} stroke={hit ? 'var(--sage)' : 'var(--line)'} strokeWidth="1.5" opacity={hit ? 1 : 0.5} />
+            <text x="465" y={qy + 14} textAnchor="middle" fill={hit ? 'var(--strong)' : 'var(--muted)'} fontSize="10.5" fontWeight="700">{q.label} {hit ? '✓' : '—'}</text>
+            <text x="465" y={qy + 27} textAnchor="middle" fill="var(--muted)" fontSize="9">bind: {binding}</text>
+          </g>
         })}
-      </div>
+      </svg>
 
-      <dl className="viz-hud" style={{ marginTop: 10 }}>
-        <div><dt>Exchange</dt><dd>{exchange.toUpperCase()}</dd></div>
-        <div><dt>Routing Key</dt><dd>{routingKey}</dd></div>
+      <dl className="viz-hud">
+        <div><dt>Exchange Type</dt><dd>{exchange.toUpperCase()}</dd></div>
+        <div><dt>Routing Key Sent</dt><dd>{routingKey}</dd></div>
         <div><dt>Delivered To</dt><dd>{matchedCount} of {QUEUES.length} queues</dd></div>
       </dl>
 
       <p className="viz-note">
-        {exchange === 'direct' && 'Direct exchanges require an exact match between the message routing key and the queue binding key.'}
-        {exchange === 'fanout' && 'Fanout exchanges ignore routing keys and broadcast a copy to every bound queue.'}
-        {exchange === 'topic' && 'Topic exchanges match dot-separated patterns so order.* catches order.paid while skipping user.signup.'}
+        <strong>How to read this visual:</strong> Producers never send directly to queues—they send to an <strong>Exchange</strong> (the post-office sorter). Solid green lines show queues whose binding rule matched the message’s routing key.{' '}
+        {exchange === 'direct' && 'Direct needs an EXACT match (e.g. order.paid matches only order.paid).'}
+        {exchange === 'fanout' && 'Fanout ignores routing keys completely and broadcasts a copy to EVERY bound queue.'}
+        {exchange === 'topic' && 'Topic uses wildcard patterns — order.* catches order.paid (and order.shipped) while skipping user.signup.'}
       </p>
     </figure>
   )
@@ -71,24 +83,24 @@ export function AckLifecycleVisual() {
   const [outcome, setOutcome] = useState<AckOutcome>('ack')
   const state = {
     ack: {
-      worker: 'Succeeded & sent basic.ack',
-      mainQueue: 'Message deleted permanently',
-      dlq: 'Untouched (empty)',
-      note: 'RabbitMQ waits for manual ACK before removing the message, preventing data loss on worker crashes.',
+      worker: 'Processed → sends ACK',
+      mainQueue: 'Deleted permanently',
+      dlq: 'Empty (not needed)',
+      note: 'RabbitMQ waits for your worker to explicitly send ACK before deleting the job. If the worker crashes halfway through, the job stays safe and gets redelivered to another worker.',
       zones: { worker: 'found', mainQueue: 'active', dlq: 'discard' },
     },
     requeue: {
-      worker: 'Failed transient call -> basic.nack (requeue=true)',
-      mainQueue: 'Message returned to queue for retry',
-      dlq: 'Untouched (empty)',
-      note: 'Requeue helps survive temporary network blips, but unbounded requeue on a bad payload creates an infinite loop.',
+      worker: 'Temp error → NACK (requeue=true)',
+      mainQueue: 'Returned for retry',
+      dlq: 'Empty',
+      note: 'Use requeue=true only for brief network hiccups. If the message payload itself is broken JSON, requeueing forever traps your worker in an infinite crash loop.',
       zones: { worker: 'mid', mainQueue: 'mid', dlq: 'discard' },
     },
     dlq: {
-      worker: 'Poison payload -> basic.nack (requeue=false)',
-      mainQueue: 'Removed from main queue (unblocked)',
-      dlq: 'Stored in orders.dlq for inspection',
-      note: 'Dead Letter Queues isolate repeatedly failing messages so healthy jobs continue flowing smoothly.',
+      worker: 'Poison job → NACK (requeue=false)',
+      mainQueue: 'Unblocked (removed)',
+      dlq: 'Parked in orders.dlq',
+      note: 'A Dead Letter Queue (DLQ) acts like a quarantine shelf: bad messages move aside so healthy customer orders keep flowing while you inspect and replay the bug later.',
       zones: { worker: 'discard', mainQueue: 'found', dlq: 'mid' },
     },
   }[outcome]
@@ -96,36 +108,30 @@ export function AckLifecycleVisual() {
   return (
     <figure className="viz-card">
       <div className="viz-head">
-        <strong>Unacked Message Lifecycle</strong>
+        <strong>What Happens After a Worker Picks Up a Message?</strong>
         <div className="viz-tabs" role="group" aria-label="ACK outcome">
           <button type="button" className="viz-tab" aria-pressed={outcome === 'ack'} onClick={() => setOutcome('ack')}>ACK (Success)</button>
           <button type="button" className="viz-tab" aria-pressed={outcome === 'requeue'} onClick={() => setOutcome('requeue')}>NACK + Requeue</button>
-          <button type="button" className="viz-tab" aria-pressed={outcome === 'dlq'} onClick={() => setOutcome('dlq')}>Dead Letter (DLQ)</button>
+          <button type="button" className="viz-tab" aria-pressed={outcome === 'dlq'} onClick={() => setOutcome('dlq')}>Send to DLQ</button>
         </div>
       </div>
 
       <div className="arr-bar" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
         <div className="arr-cell" data-zone={state.zones.mainQueue}>
-          <small>MAIN QUEUE</small>
+          <small>1 · MAIN QUEUE</small>
           <strong style={{ fontSize: 12 }}>{state.mainQueue}</strong>
         </div>
         <div className="arr-cell" data-zone={state.zones.worker}>
-          <small>CONSUMER</small>
+          <small>2 · WORKER</small>
           <strong style={{ fontSize: 12 }}>{state.worker}</strong>
         </div>
         <div className="arr-cell" data-zone={state.zones.dlq}>
-          <small>ORDERS.DLQ</small>
+          <small>3 · ORDERS.DLQ</small>
           <strong style={{ fontSize: 12 }}>{state.dlq}</strong>
         </div>
       </div>
 
-      <dl className="viz-hud" style={{ marginTop: 10 }}>
-        <div><dt>Outcome</dt><dd>{outcome === 'ack' ? 'Confirmed' : outcome === 'requeue' ? 'Retried' : 'Quarantined'}</dd></div>
-        <div><dt>Main Queue</dt><dd>{outcome === 'requeue' ? 'Re-queued' : 'Cleared'}</dd></div>
-        <div><dt>DLQ Depth</dt><dd>{outcome === 'dlq' ? '1 message' : '0 messages'}</dd></div>
-      </dl>
-
-      <p className="viz-note">{state.note}</p>
+      <p className="viz-note"><strong>Why this matters:</strong> {state.note}</p>
     </figure>
   )
 }

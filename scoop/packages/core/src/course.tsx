@@ -113,7 +113,7 @@ export function Course({ id, custom, practice }: {
   const checked = progress[keyFor(current.id)] === true
 
   useEffect(() => {
-    document.title = `${current.title} | Scoops`
+    document.title = `${current.title} | Cloves`
   }, [current])
 
   useEffect(() => {

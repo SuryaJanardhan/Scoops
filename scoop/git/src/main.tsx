@@ -1,16 +1,22 @@
 import './history.css'
 import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
-import { BranchHistory, GitResetModesVisual, GitThreeAreasVisual } from './git-visuals'
+import { CodeExamples } from '@scoops/core/code-examples'
+import { BranchHistory, GitRefsTreeSvg, GitResetModesVisual, GitThreeAreasVisual } from './git-visuals'
+import { gitSnippets } from './snippets'
+
+const visuals = {
+  'git-three-areas': <GitThreeAreasVisual />,
+  'git-staging-commits': <GitThreeAreasVisual />,
+  'git-refs-log': <GitRefsTreeSvg />,
+  'git-branch-switch': <GitRefsTreeSvg />,
+  'git-merge-conflicts': <BranchHistory />,
+  'git-rebase-cherrypick': <BranchHistory />,
+  'git-fetch-pull-push': <GitRefsTreeSvg />,
+  'git-undo-reflog': <GitResetModesVisual />,
+} as Record<string, React.ReactNode>
 
 createRoot(document.getElementById('root')!).render(<Course id="git" custom={(lesson) => {
-  if (lesson.id === 'git-three-areas' || lesson.id === 'git-staging-commits') {
-    return { body: <Reading lesson={lesson} visual={<GitThreeAreasVisual />} /> }
-  }
-  if (lesson.id === 'git-rebase-cherrypick' || lesson.id === 'git-merge-conflicts') {
-    return { body: <Reading lesson={lesson} visual={<BranchHistory />} /> }
-  }
-  if (lesson.id === 'git-undo-reflog') {
-    return { body: <Reading lesson={lesson} visual={<GitResetModesVisual />} /> }
-  }
+  const code = gitSnippets[lesson.id]
+  return { body: <><Reading lesson={lesson} visual={visuals[lesson.id]} />{code && <CodeExamples items={code} />}</> }
 }} />)

@@ -1,4 +1,5 @@
-import { ArrowUpRight, Box, Moon, Search, Sun, X } from 'lucide-react'
+import { ArrowUpRight, Moon, Search, Sun, X } from 'lucide-react'
+import clovesIcon from './assets/cloves-icon.png'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FontPicker } from './font-picker'
 import { lessonHref, subjects } from './catalog.mjs'
@@ -49,7 +50,7 @@ export function Header({ subject, children }: { subject?: string; children?: Rea
       <div className="header-inner">
         <div className="header-brand">
           {children}
-          <a className="wordmark" href="/" aria-label="Scoops home" translate="no"><Box aria-hidden="true" /> <span>Scoops</span></a>
+          <a className="wordmark" href="/" aria-label="Cloves home" translate="no"><img src={clovesIcon} alt="" className="brand-icon" width={26} height={26} /> <span>Cloves</span></a>
           {subject && <span className="header-subject">{subject}</span>}
         </div>
         <div className="header-tools">
