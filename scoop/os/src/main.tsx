@@ -8,18 +8,45 @@ import { architectureQuestions, basicsQuestions } from './questions'
 import { theory } from './theory'
 import { SchedulingLab } from './scheduling-lab'
 import { VmTranslator } from './vm-translator'
-import { DeadlockGraph, DiskTrack } from './extra-visuals'
+import {
+  BankerVisual,
+  DeadlockGraph,
+  DiskTrack,
+  ForkExecWaitVisual,
+  JournalingWalVisual,
+  PageReplacementVisual,
+  RaceConditionVisual,
+} from './extra-visuals'
+import { ProcessStatesVisual } from './process-states-visual'
 
 createRoot(document.getElementById('root')!).render(<Course id="os" custom={(entry) => {
+  if (entry.id === 'process-states-context-switch') {
+    return { body: <Reading lesson={entry} visual={<ProcessStatesVisual />} /> }
+  }
+  if (entry.id === 'fork-exec-wait') {
+    return { body: <Reading lesson={entry} visual={<ForkExecWaitVisual />} /> }
+  }
   if (entry.id === 'round-robin') return { body: <SchedulingLab lesson={entry} /> }
+  if (entry.id === 'race-conditions') {
+    return { body: <Reading lesson={entry} visual={<RaceConditionVisual />} /> }
+  }
+  if (entry.id === 'deadlock-conditions') {
+    return { body: <Reading lesson={entry} visual={<DeadlockGraph />} /> }
+  }
+  if (entry.id === 'deadlock-strategies') {
+    return { body: <Reading lesson={entry} visual={<BankerVisual />} /> }
+  }
   if (['paging-page-tables', 'translation-lookaside-buffer', 'demand-paging'].includes(entry.id)) {
     return { body: <Reading lesson={entry} visual={<VmTranslator />} /> }
   }
-  if (entry.id === 'deadlock-conditions' || entry.id === 'deadlock-strategies') {
-    return { body: <Reading lesson={entry} visual={<DeadlockGraph />} /> }
+  if (entry.id === 'page-replacement') {
+    return { body: <Reading lesson={entry} visual={<PageReplacementVisual />} /> }
   }
   if (entry.id === 'disk-scheduling') {
     return { body: <Reading lesson={entry} visual={<DiskTrack />} /> }
+  }
+  if (entry.id === 'journaling-wal') {
+    return { body: <Reading lesson={entry} visual={<JournalingWalVisual />} /> }
   }
   const foundation = osLessons.find(({ id }) => id === entry.id)
   if (!foundation) return

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
-import { PartitionLab, JoinMatcher, OrderWindow } from './sql-visuals'
+import { PartitionLab, JoinMatcher, OrderWindow, PaginationDriftVisual } from './sql-visuals'
 import { LogicalPipeline, NullTruthWidget } from './extra-visuals'
 
 type Result = { columns: string[]; values: (string | number | null)[][]; limited: boolean }
@@ -106,9 +106,10 @@ createRoot(document.getElementById('root')!).render(<Course id="sql" custom={(le
   if (lesson.id === 'lag-lead-running-totals') return { body: <Reading lesson={lesson} visual={<OrderWindow />} /> }
   if (lesson.id === 'sql-logical-order' || lesson.id === 'group-by-having') return { body: <Reading lesson={lesson} visual={<LogicalPipeline aggregate={lesson.id === 'group-by-having'} />} /> }
   if (lesson.id === 'null-three-valued-logic') return { body: <Reading lesson={lesson} visual={<NullTruthWidget />} /> }
+  if (lesson.id === 'order-limit-offset' || lesson.id === 'keyset-pagination') return { body: <Reading lesson={lesson} visual={<PaginationDriftVisual initial={lesson.id === 'keyset-pagination' ? 'keyset' : 'offset'} />} /> }
 }} practice={(items) => <section className="lesson-section">
   <h2>SQL Practice</h2>
-  <p>Each run starts with a fresh copy of <code>departments</code>, <code>employees</code>, and <code>orders</code> and checks your output automatically.</p>
+  <p>Each run starts with a fresh copy of <code>departments</code>, <code>employees</code> (monthly salaries in ₹), and <code>orders</code> (kirana shop orders in ₹) and checks your output automatically.</p>
   <details className="sql-schema"><summary>View Seed Tables &amp; Columns (3 tables)</summary>
     <div className="seed-grid">
       {seedTables.map(({ name, columns, rows }) => <div className="table-wrap" key={name} role="region" aria-label={`${name} seed table`} tabIndex={0}>

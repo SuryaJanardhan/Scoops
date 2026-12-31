@@ -65,8 +65,36 @@ export const applications: Scenes = {
     <Strip label="Backbone → classifier" items={['Early layers','Last block',i?'3 labels':'Original head']} links focus={i===1?[2]:i===2?[1,2]:[]} muted={i===1?[0,1]:i===2?[0]:[]} />
     <Note>{['Load the pretrained network.', 'Train only the new output layer. The backbone stays frozen.', 'Unfreeze the last block and use a smaller learning rate.'][i]}</Note>
   </>,
-  'resizing-cropping': (i,e) => <>
-    <div className="resize-frame" data-step={i}><div><i /></div></div>
-    <Note>{e.rows[i][1]} · point {e.rows[i][2]}. {['The point starts 200 pixels right and 100 down.', 'Halving both dimensions halves both coordinates.', 'Forty rows of top padding shift only the y coordinate.'][i]}</Note>
-  </>,
+  'resizing-cropping': (i,e) => {
+    const step = i === 0 ? 'original' : i === 1 ? 'scaled' : 'padded'
+    const widthLabel = i === 0 ? '640 px' : '320 px'
+    const heightLabel = i === 0 ? '480 px' : i === 1 ? '240 px (in 320 px square)' : '320 px'
+    const coord = i === 0 ? '(200, 100)' : i === 1 ? '(100, 50)' : '(100, 90)'
+    const padLabel = i === 1 ? '40 px open space' : i === 2 ? '40 px padding' : ''
+    const explain = [
+      'Original 640 × 480 grid. The ball starts 200 px right and 100 px down from the top-left corner.',
+      'Scale by 0.5 to 320 × 240 inside the 320 × 320 target square. Both x and y halve to (100, 50).',
+      'Add 40 px padding above and below. Only y shifts: 50 + 40 = 90. To map back, subtract 40 from y and double both values.',
+    ][i]
+    return <>
+      <div className="resize-layout" data-step={step}>
+        <span className="resize-axis-x">{widthLabel}</span>
+        <span className="resize-axis-y"><span>{heightLabel}</span></span>
+        <div className="resize-square" role="img" aria-label={`${e.rows[i][1]} frame with tracked point at ${coord}`}>
+          {i === 2 && <span className="resize-origin resize-origin-square">(0,0)</span>}
+          {i > 0 && <div className="resize-pad top">{padLabel}</div>}
+          <div className="resize-image">
+            <span className="resize-origin">{i === 2 ? 'y=40' : '(0,0)'}</span>
+            <span className="resize-guide-x" aria-hidden="true" />
+            <span className="resize-guide-y" aria-hidden="true" />
+            <i className="resize-point" aria-hidden="true" />
+            <span className="resize-coord">{coord}</span>
+          </div>
+          {i > 0 && <div className="resize-pad bottom">{padLabel}</div>}
+          {i === 2 && <span className="resize-pad-span" aria-hidden="true"><span>+40</span></span>}
+        </div>
+      </div>
+      <Note>{e.rows[i][1]} · point {e.rows[i][2]}. {explain}</Note>
+    </>
+  },
 }

@@ -4,95 +4,173 @@ export const gitSnippets: Record<string, readonly CodeSnippet[]> = {
   'git-three-areas': [
     {
       label: 'shell · Start a repo & inspect the 3 areas',
-      code: `git init                          # create a new local repo
-git clone <url>                   # clone an existing remote repo
-git status                        # compare working tree, index & HEAD
-git status -s                     # compact status (M = modified, A = staged)`,
+      code: `git init
+# Initialized empty Git repository in /college-event/.git/
+
+git status -s
+#  M event-form.html    (modified in working tree, not staged yet)
+
+git add -p event-form.html   # stage only the fee = "₹100" hunk
+git status -s
+# MM event-form.html    (first M = staged, second M = unstaged redesign)
+
+git restore --staged event-form.html   # unstage without losing disk edits
+git status -s
+#  M event-form.html    (both edits still safe in working tree)`,
     },
   ],
   'git-staging-commits': [
     {
-      label: 'shell · Stage, review diffs & commit',
-      code: `git add <file>                    # stage one file
-git add .                         # stage all changes
-git add -p                        # interactively pick specific hunks to stage
+      label: 'shell · Stage one hunk & compare all 3 diffs',
+      code: `git add -p event-form.html
+# Stage this hunk [y,n,q,a,d,s,e,?]? y   (fee = "₹50" -> "₹100")
+# Stage this hunk [y,n,q,a,d,s,e,?]? n   (theme = "plain" -> "terracotta")
 
-git diff                          # unstaged changes (Working Tree vs Index)
-git diff --staged                 # staged changes (Index vs HEAD)
-git commit -m "feat: add auth"    # save staged snapshot`,
+git diff
+# - theme = "plain"
+# + theme = "terracotta"       (Working Tree vs Index)
+
+git diff --staged
+# - fee = "₹50"
+# + fee = "₹100"               (Index vs HEAD: enters next commit)
+
+git diff HEAD
+# - fee = "₹50"
+# + fee = "₹100"
+# - theme = "plain"
+# + theme = "terracotta"       (Working Tree vs HEAD: all edits)
+
+git commit -m "fix: update event fee to ₹100"
+# [main c7d8e9b] fix: update event fee to ₹100
+#  1 file changed, 1 insertion(+), 1 deletion(-)`,
     },
   ],
   'git-refs-log': [
     {
       label: 'shell · Explore commit history & references',
-      code: `git log --oneline --graph --all --decorate   # visual branch tree!
-git show HEAD                     # inspect latest commit + diff
-git show HEAD~3                   # 3 commits ago
-git tag v1.0.0                    # pin a readable tag to current commit`,
+      code: `git log --oneline --graph --all --decorate
+# * e3f4a5b (HEAD -> feat/form-ui) tune mobile spacing
+# * d0e1f2c add terracotta header
+# | * c7d8e9b (main, origin/main) fix email check
+# |/
+# * b4e5f6a (tag: v1.0) add student name field
+# * a1b2c3d initial form
+
+git rev-parse --short HEAD~2
+# b4e5f6a    (two first-parent hops from E land on B, tagged v1.0)
+
+git tag v1.1 c7d8e9b   # pin a release tag that never moves`,
     },
   ],
   'git-branch-switch': [
     {
-      label: 'shell · Create, switch & stash branches',
-      code: `git branch                        # list local branches
-git branch --sort=-committerdate  # newest active branches first
-git switch -c feat/login          # create & switch to a new branch
-git switch main                   # switch back to main
+      label: 'shell · Switch branches & stash tracked vs untracked',
+      code: `git status -s
+#  M event-form.html
+# ?? notes.txt
 
-git stash push -m "wip: ui"       # temporarily shelve uncommitted edits
-git stash pop                     # restore stashed edits`,
+git stash push -m "wip: form ui"
+# Saved working directory and index state On feat/form-ui: wip: form ui
+git status -s
+# ?? notes.txt          (untracked file stays behind!)
+
+git stash push -u -m "wip: form ui + notes"
+# Saved working directory and index state On feat/form-ui: wip: form ui + notes
+git status -s
+# (empty output: working tree is completely clean)
+
+git switch -c fix/fee main
+# Switched to a new branch 'fix/fee'
+
+# After committing the fix and returning:
+git switch feat/form-ui && git stash pop
+# On branch feat/form-ui: both event-form.html and notes.txt restored`,
     },
   ],
   'git-merge-conflicts': [
     {
-      label: 'shell · Merge branches & resolve conflicts',
+      label: 'shell · Merge branches & resolve a fee conflict',
       code: `git switch main
-git merge feat/login              # fast-forward or 3-way merge commit
+git merge feat/fee-fix
+# Auto-merging event-form.html
+# CONFLICT (content): Merge conflict in event-form.html
+# Automatic merge failed; fix conflicts and then commit the result.
 
-# If conflicted: edit the files to remove <<<< ==== >>>> markers, then:
-git add <resolved-file>
-git commit                        # finish the merge
-# Or cancel safely:
+# File now contains:
+# <<<<<<< HEAD
+# fee = "₹80"
+# =======
+# fee = "₹100"
+# >>>>>>> feat/fee-fix
+
+# Edit down to fee = "₹100" (remove all 3 marker lines), then:
+git add event-form.html
+git commit --no-edit
+# [main f8a9b0c] Merge branch 'feat/fee-fix'
+
+# Or cancel the merge cleanly anytime:
 git merge --abort`,
     },
   ],
   'git-rebase-cherrypick': [
     {
-      label: 'shell · Rebase & cherry-pick commits',
-      code: `git switch feat/login
-git rebase main                   # replay feature commits on top of main
+      label: 'shell · Rebase a private branch or cherry-pick one fix',
+      code: `git switch feat/fee-fix
+git rebase main
+# Successfully rebased and updated refs/heads/feat/fee-fix.
+git log --oneline -2
+# c9f0a12 (HEAD -> feat/fee-fix) update fee to ₹100   (new ID!)
+# b4e5f6a (main) early bird fee ₹80
 
-# Copy one specific commit onto your current branch:
-git cherry-pick <commit-hash>
+# Copy just one commit onto release/fest:
+git switch release/fest
+git cherry-pick c7d8e9b
+# [release/fest e5d4c3b] update fee to ₹100           (new copy ID!)
 
-# Safety rule: never rebase commits already shared on main!
-git rebase --abort                # cancel if conflicts get messy`,
+# Cancel a messy rebase:
+git rebase --abort`,
     },
   ],
   'git-fetch-pull-push': [
     {
-      label: 'shell · Sync safely with remotes',
-      code: `git remote -v                     # inspect remote URLs
-git fetch origin                  # download remote commits (safe, no merge)
-git pull --ff-only                # fetch + advance only if no divergence
-git push -u origin feat/login     # push branch & set upstream tracking
+      label: 'shell · Sync safely with origin',
+      code: `git fetch origin
+# From https://github.com/club/event-form
+#    b4e5f6a..d0e1f2c  main -> origin/main
+# (local main is STILL at b4e5f6a; working tree untouched)
 
-# After rebasing your OWN feature branch:
-git push --force-with-lease       # refuses to overwrite teammate commits`,
+git log --oneline HEAD..origin/main
+# d0e1f2c (origin/main) update fest date
+
+git pull --ff-only
+# Updating b4e5f6a..d0e1f2c
+# Fast-forward
+
+# Push a rebased personal branch safely:
+git push --force-with-lease origin feat/form-ui
+# ! [rejected] feat/form-ui (stale info) if a teammate pushed unseen work`,
     },
   ],
   'git-undo-reflog': [
     {
-      label: 'shell · Undo safely (restore, revert, reset, reflog)',
-      code: `git restore <file>                # discard unstaged edits in working tree
-git restore --staged <file>       # unstage file (keep edits on disk!)
-git revert <commit>               # safe undo on shared branches (new commit)
+      label: 'shell · Compare restore, reset, revert & reflog',
+      code: `git restore event-form.html          # discard unstaged edits on disk
+git restore --staged event-form.html # unstage only (keep disk edits)
 
-git reset --soft HEAD~1           # move HEAD back, keep changes staged
-git reset --mixed HEAD~1          # move HEAD back, unstage (default)
-git reset --hard HEAD~1           # DESTRUCTIVE: wipe uncommitted changes
+git reset --soft HEAD~1              # move HEAD to B; keep fee ₹100 staged
+git reset --mixed HEAD~1             # move HEAD to B; unstage fee ₹100
+git reset --hard HEAD~1              # move HEAD to B; wipe index + disk edits
 
-git reflog                        # rescue lost commits (last ~90 days)`,
+# Rescue a committed snapshot after --hard:
+git reflog -3
+# b4e5f6a HEAD@{0}: reset: moving to HEAD~1
+# c7d8e9b HEAD@{1}: commit: fix: update event fee to ₹100
+git reset --hard c7d8e9b
+# HEAD is now at c7d8e9b fix: update event fee to ₹100
+
+# Safe undo for shared main (adds inverse commit):
+git revert HEAD --no-edit
+# [main r2e3v4t] Revert "fix: update event fee to ₹100"`,
     },
   ],
 }

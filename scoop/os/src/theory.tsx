@@ -30,7 +30,7 @@ export const theory: Record<OsLesson['id'], LessonTheory> = {
     },
     story: {
       title: 'The Problem: Why Can’t Your Photo App Just Grab the SSD?',
-      text: 'Suppose you open vacation.jpg while Spotify is playing and Chrome has 15 tabs open. Your photo app is great at turning pixel data into colors on screen, it has no idea who else is reading the SSD right now, which folder you are allowed to touch, or which byte addresses belong to Chrome. Instead of letting every app poke hardware directly (instant chaos), the OS puts a single gatekeeper in charge: the kernel. And to keep repeated reads fast, the kernel keeps recently read file chunks inside RAM, that shortcut is called the page cache. First time you open the photo, the cache is Cold (empty, must read the slow SSD). Second time, the cache is Warm (copy is already sitting in RAM, SSD stays asleep).',
+      text: 'You open a trip photo while music plays and your browser holds 15 tabs. Your photo app knows how to turn file bytes into colors on screen, but it cannot know who else is using the SSD right now, which folders your account may read, or which RAM addresses belong to your browser. Letting every app poke hardware directly would corrupt files and crash neighbors. So the OS puts one gatekeeper in charge: the kernel. To keep repeated reads fast, the kernel also keeps recently read file chunks inside RAM in a shortcut called the page cache. Cold means the bytes are absent from RAM (must read the SSD). Warm means a copy is already in RAM (SSD stays idle).',
     },
     sections: [
       {
@@ -75,7 +75,7 @@ export const theory: Record<OsLesson['id'], LessonTheory> = {
     },
     story: {
       title: 'The Problem: Waiting Without Wasting the Whole CPU',
-      text: 'Think about ordering food at a busy café. You would never stand frozen at the counter staring at the espresso machine for three minutes ignoring everyone else. You take a buzzer, sit down, and answer texts. When the latte is ready, the buzzer rings, you stop for two seconds, grab your cup, and get back to what you were doing. In a computer, the SSD is the espresso machine, your CPU core is you, and the interrupt is that buzzer. Once the driver tells the SSD where in RAM to put the bytes (using DMA, Direct Memory Access, so the SSD writes straight into RAM without bothering the CPU for every byte), the CPU runs Music or Chrome freely until the “done!” interrupt fires.',
+      text: 'You order coffee at a busy hostel canteen. You do not stand frozen at the counter staring at the kettle for three minutes while ignoring every message on your phone. You take a token, sit down, and reply to friends. When the coffee is ready, the counter rings a bell, you pause for two seconds to grab your cup, and return to your chat. Here the SSD is the kettle, the CPU core is you, and the interrupt is the bell. Once the driver tells the SSD which RAM address should hold the bytes (using DMA, Direct Memory Access, so storage writes straight into RAM without bothering the CPU for each byte), the CPU runs Music or your browser freely until the completion interrupt fires.',
     },
     sections: [
       {
@@ -111,7 +111,7 @@ export const theory: Record<OsLesson['id'], LessonTheory> = {
     },
     story: {
       title: 'The Problem: Giving Apps Power Without Giving Away the Keys',
-      text: 'Think of a bank teller window. You (an app in User Mode) need cash withdrawn from your vault (the SSD). You cannot walk behind the counter and grab bills yourself, security rules forbid it. Instead, you slide a signed slip through the slot (a system call with the request number in register RAX, like 0 for read). The teller (the kernel in Ring 0) verifies your ID and balance, opens the vault safely, hands back the result (like 4096 bytes), and sends you back out to the lobby (Ring 3). Even if you misbehave, you cannot reach anyone else’s drawer.',
+      text: 'At a bank teller counter, you (a User Mode app) need cash from the vault (the SSD). You cannot walk behind the glass and grab bills yourself. Instead, you hand a signed withdrawal slip through the slot: that is a system call carrying the request number in register RAX (0 for read on x86-64 Linux). The exact same thread steps briefly into the teller role inside the kernel (Ring 0), validates descriptor 3 and the buffer, copies the 4,096 bytes, writes the return count into RAX, and steps back out to User Mode (Ring 3). Even a buggy app can only touch what its slip allows.',
     },
     sections: [
       {
@@ -145,7 +145,7 @@ export const theory: Record<OsLesson['id'], LessonTheory> = {
     },
     story: {
       title: 'The Problem: Speed vs Containing a Crash',
-      text: 'Imagine a bustling restaurant kitchen. Putting the grill, fryer, and dishwashing all right next to each other inside one tight room (Monolithic) means chefs pass plates directly in one second (super fast!) but if the fryer catches fire, the whole kitchen shuts down. Putting each station in its own separate fireproof booth (Microkernel) means a fryer fire stays trapped in one booth and gets restarted easily, but chefs have to walk messages back and forth across doorways for every single plate. Most real-world systems pick a compromise depending on whether raw speed or strict safety matters most.',
+      text: 'In a busy mess kitchen, putting the stove, fryer, and dish station inside one shared room (Monolithic) lets cooks pass plates directly in a single step, which is fast as long as everything behaves. A serious fire at one station, though, shuts down the whole kitchen. Putting each station in its own separate booth (Microkernel) traps a fire inside one booth so staff can restart just that station, while every plate requires handing messages back and forth across doorways. Real deployments choose a balance based on hardware speed, driver trust, and how strict crash isolation must be.',
     },
     sections: [
       {
@@ -158,9 +158,9 @@ export const theory: Record<OsLesson['id'], LessonTheory> = {
       {
         title: 'The Three Classic Designs in Plain English',
         body: <ol>
-          <li><strong>Monolithic (e.g., Linux):</strong> File systems, networking, and most drivers all live together inside Ring 0. They call each other like ordinary functions (blazing fast!) though a severe bug in one kernel driver can crash the entire OS (kernel panic).</li>
-          <li><strong>Microkernel (e.g., QNX, seL4):</strong> Only the bare essentials stay inside Ring 0 (scheduling, memory protection, and message passing). File systems and drivers run as separate user-space programs. If the sound driver crashes, the kernel just restarts that one service without rebooting the whole machine.</li>
-          <li><strong>Hybrid (e.g., Windows NT, macOS XNU):</strong> Borrows from both worlds, keeps speed-critical subsystems in kernel space while isolating selected services outside. You have to look at the real diagram of each OS to know which boundary actually exists.</li>
+          <li><strong>Monolithic (e.g., Linux):</strong> File systems, networking, and most drivers share Ring 0. A file read crosses from Ring 3 to Ring 0 once, then calls VFS, filesystem, and driver as direct functions inside the same address space. Fast on typical server hardware, though a severe bug in a loaded kernel driver can trigger a kernel panic affecting the whole OS.</li>
+          <li><strong>Microkernel (e.g., QNX, seL4):</strong> Only scheduling, memory protection, and message passing stay in Ring 0. File systems and drivers live as separate Ring 3 server processes, so one file read crosses between user and kernel multiple times via IPC messages. A crashed driver server can restart on its own, assuming the IPC overhead fits the workload.</li>
+          <li><strong>Hybrid (e.g., Windows NT, macOS XNU):</strong> Keeps latency-sensitive paths inside Ring 0 while placing selected services in separate user-space processes. Actual crossing counts and isolation depend on which specific OS subsystem handles the request.</li>
         </ol>,
       },
     ],

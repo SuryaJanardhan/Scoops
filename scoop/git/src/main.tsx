@@ -2,17 +2,25 @@ import './history.css'
 import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
 import { CodeExamples } from '@scoops/core/code-examples'
-import { GitDiffLab, BranchHistory, GitRefsTreeSvg, GitResetModesVisual, GitThreeAreasVisual } from './git-visuals'
+import {
+  BranchHistory,
+  GitDiffLab,
+  GitRefsTreeSvg,
+  GitRemoteSyncVisual,
+  GitResetModesVisual,
+  GitStashVisual,
+  GitThreeAreasVisual,
+} from './git-visuals'
 import { gitSnippets } from './snippets'
 
 const visuals = {
   'git-three-areas': <GitThreeAreasVisual />,
   'git-staging-commits': <GitDiffLab />,
   'git-refs-log': <GitRefsTreeSvg />,
-  'git-branch-switch': <GitRefsTreeSvg />,
-  'git-merge-conflicts': <BranchHistory />,
-  'git-rebase-cherrypick': <BranchHistory />,
-  'git-fetch-pull-push': <GitRefsTreeSvg />,
+  'git-branch-switch': <GitStashVisual />,
+  'git-merge-conflicts': <BranchHistory initial="conflict" />,
+  'git-rebase-cherrypick': <BranchHistory initial="rebase" />,
+  'git-fetch-pull-push': <GitRemoteSyncVisual />,
   'git-undo-reflog': <GitResetModesVisual />,
 } as Record<string, React.ReactNode>
 

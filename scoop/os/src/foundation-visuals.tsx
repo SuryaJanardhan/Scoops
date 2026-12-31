@@ -106,23 +106,26 @@ export function InterruptTimelineSvg() {
         <svg viewBox="0 0 600 142" className="illust-svg" role="img" aria-label="CPU runs Music app while SSD copies bytes to RAM via DMA, then runs interrupt handler briefly and resumes">
           <text x="16" y="42" fill="var(--muted)" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">CPU</text>
           <rect x="62" y="22" width="104" height="32" rx="8" fill="var(--basics-bg)" stroke="var(--ochre)" strokeWidth="1.5" />
-          <text x="114" y="42" textAnchor="middle" fill="var(--strong)" fontSize="10.5" fontWeight="650">Start Read</text>
+          <text x="114" y="36" textAnchor="middle" fill="var(--strong)" fontSize="9.5" fontWeight="700">Photo blocks</text>
+          <text x="114" y="48" textAnchor="middle" fill="var(--muted)" fontSize="8" fontFamily="JetBrains Mono, monospace">start read()</text>
 
           <rect x="172" y="22" width="204" height="32" rx="8" fill="var(--takeaway-bg)" stroke="var(--sage)" strokeWidth="1.5" />
-          <text x="274" y="42" textAnchor="middle" fill="var(--strong)" fontSize="10.5" fontWeight="650">Runs Music App (No Waiting)</text>
+          <text x="274" y="42" textAnchor="middle" fill="var(--strong)" fontSize="10.2" fontWeight="650">Runs Music App (No Waiting)</text>
 
           <rect x="382" y="22" width="84" height="32" rx="8" fill="var(--note-bg)" stroke="var(--accent)" strokeWidth="1.8" />
-          <text x="424" y="42" textAnchor="middle" fill="var(--accent-strong)" fontSize="10" fontWeight="750">IRQ Handler</text>
+          <text x="424" y="36" textAnchor="middle" fill="var(--accent-strong)" fontSize="9.3" fontWeight="750">IRQ Handler</text>
+          <text x="424" y="48" textAnchor="middle" fill="var(--muted)" fontSize="7.6" fontFamily="JetBrains Mono, monospace">marks Ready</text>
 
           <rect x="472" y="22" width="108" height="32" rx="8" fill="var(--takeaway-bg)" stroke="var(--sage)" strokeWidth="1.5" />
-          <text x="526" y="42" textAnchor="middle" fill="var(--strong)" fontSize="10.5" fontWeight="650">Resume Work</text>
+          <text x="526" y="36" textAnchor="middle" fill="var(--strong)" fontSize="9.3" fontWeight="700">Scheduler picks</text>
+          <text x="526" y="48" textAnchor="middle" fill="var(--sage)" fontSize="7.8" fontFamily="JetBrains Mono, monospace">next Ready task</text>
 
           <text x="16" y="102" fill="var(--muted)" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">SSD</text>
           <rect x="172" y="82" width="204" height="32" rx="8" fill="var(--surface)" stroke="var(--ochre)" strokeWidth="1.5" strokeDasharray="5 3" />
-          <text x="274" y="102" textAnchor="middle" fill="var(--ochre)" fontSize="10.5" fontWeight="650">DMA copies 4 KiB into RAM</text>
+          <text x="274" y="102" textAnchor="middle" fill="var(--ochre)" fontSize="10.2" fontWeight="650">DMA copies 4 KiB into RAM</text>
 
           <FlowPath id="os-irq-pulse" d="M 376 82 Q 396 68 416 54" tone="accent" label="Done! IRQ" labelX={436} labelY={76} duration="1.6s" />
-          <text x="526" y="102" textAnchor="middle" fill="var(--muted)" fontSize="9.8">Photo thread → Ready</text>
+          <text x="526" y="102" textAnchor="middle" fill="var(--muted)" fontSize="9.2">Photo wakes when dispatched</text>
         </svg>
       </IllustrationStage>
     </figure>
@@ -215,7 +218,7 @@ export function BoundaryCrossingsSvg() {
           <text x="471" y="98" textAnchor="middle" fill="var(--strong)" fontSize="10" fontWeight="650">Driver</text>
           <text x="548" y="98" textAnchor="middle" fill="var(--accent-strong)" fontSize="10.5" fontWeight="750" fontFamily="JetBrains Mono, monospace">3+ hops</text>
 
-          <text x="300" y="135" textAnchor="middle" fill="var(--muted)" fontSize="9.8">Extra messages can cost time. Separate services can contain a driver failure.</text>
+          <text x="300" y="135" textAnchor="middle" fill="var(--muted)" fontSize="9.4">Each IPC hop crosses an address-space boundary; actual speed depends on hardware &amp; driver design.</text>
         </svg>
       </IllustrationStage>
     </figure>

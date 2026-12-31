@@ -2,7 +2,7 @@
 export const readingQuestions: Record<string, string> = {
   'process-memory-layout': 'Which parts of two editors can share memory, and which must stay private?',
   'process-control-block': 'Which saved value tells the processor where to resume?',
-  'process-states-context-switch': 'When the read finishes, does A immediately take the core from B?',
+  'process-states-context-switch': 'When PhotoApp finishes its disk read, does it immediately take the core back from MusicPlayer, or wait in the Ready Queue?',
   'fork-exec-wait': 'Follow PID 411. When does its program change, and when does its entry disappear?',
   'interprocess-communication': 'After a two-byte read from abc, which byte can the next read still get?',
   'threads-vs-processes': 'Which values would change if the UI thread paused and the decoder ran?',

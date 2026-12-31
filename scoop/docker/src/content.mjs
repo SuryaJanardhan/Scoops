@@ -7,48 +7,48 @@ export const dockerGroups = readCourse(`
 ? Why can ten containers share the same base image without copying it ten times? | Image layers are read-only and shared; each container adds a thin writable layer | Docker zips the image into RAM once per hour | Containers disable all filesystem writes | Copy-on-write copies only files a container modifies.
 ? You run a Linux container image on a macOS laptop. What makes that possible? | Docker Desktop runs a lightweight Linux VM to provide a Linux kernel | macOS natively executes Linux ELF binaries directly | Docker recompiles the image into Swift bytecode | Containers always need a matching kernel underneath.
 ### containers-vs-vms | Containers vs Virtual Machines
-Imagine running two copies of a web app. Each needs its own files and settings. Do you also need to start a separate operating system for each copy?
-A container runs an application as isolated processes that share the host kernel, the part of the operating system that manages hardware. A virtual machine (VM) runs a guest operating system with its own kernel on virtual hardware. A hypervisor manages that hardware for the guests.
-Read the two stacks from the bottom up. Count the kernels first. Each VM boots its own, while both containers use the same Linux kernel. Namespaces give each container its own view of resources, and control groups can limit processor time and memory. Startup time also depends on image downloads and the application itself.
-Containers do not give the same hard isolation boundary as VMs. If a kernel vulnerability is exploited, a container shares that kernel with the host, which is why multi-tenant clouds often wrap containers inside lightweight VMs.
-@ table | One web app: VM vs Container | Property | Virtual Machine | Container
-OS Kernel | Separate guest kernel per VM | Shares host Linux kernel
+Your college tech club needs to run two copies of its club registration app (club-reg) on one Linux server: one for the photography club and one for the robotics club. Both need their own files, environment variables, and ports so a crash in one does not affect the other. Booting a complete second operating system for every small app wastes gigabytes of RAM and minutes of startup time.
+A container solves this by running club-reg as an isolated process that shares the host Linux kernel (the core part of the operating system that talks to CPU, memory, and disk). A virtual machine (VM) instead runs a full guest operating system with its own kernel on top of a hypervisor, which is software that divides physical hardware into virtual machines. Inside the same Linux host, namespaces give each container its own private view of files, processes, and ports, while cgroups (control groups) cap how much CPU and RAM it can use.
+Look at the two stacks from the bottom up. Count the kernels first: on the left, three VM copies of club-reg boot three separate guest kernels above the hypervisor, taking seconds to minutes and heavy RAM. On the right, three containerized copies (reg-photo, reg-robo, and reg-drama) share one Linux host kernel through the Docker Engine. Startup time also depends on image downloads and how fast server.js boots, not just the container wrapper.
+Containers do not provide the same hard isolation boundary as VMs. Because every container shares the host kernel, a severe kernel exploit can reach the host or sibling containers, which is why multi-tenant cloud platforms often place containers inside lightweight VMs. Check yourself: if a laptop runs macOS instead of Linux, why does a Linux container still need a hidden Linux VM underneath?
+@ table | Running club-reg on a Linux host: VM vs Container | Property | Virtual Machine | Container
+OS Kernel | Separate guest kernel per VM | Shares 1 host Linux kernel
 Startup Time | Seconds to minutes | Milliseconds to ~1 second
-Memory Overhead | High (guest OS + drivers) | Low (app + runtime libs)
-Isolation Boundary | Hardware virtualization | Namespaces + cgroups
+Memory Overhead | High (guest OS + drivers per copy) | Low (app + runtime libs only)
+Isolation Boundary | Hardware virtualization (hypervisor) | Namespaces + cgroups
 ### images-layers | Images, Layers & Copy-on-Write
-Picture a stack of clear transparency sheets on a projector. The bottom sheet holds the OS files, the next holds Node.js, and the next holds your app code. You can read straight through the stack without redrawing the bottom sheets, and when you want to scribble notes, you lay one blank sheet on top.
-A Docker image is a read-only template built from stacked filesystem layers, where each Dockerfile instruction adds a new layer storing only what changed. Copy-on-write (CoW) means a running container shares all read-only image layers beneath it and only copies a file into its thin top writable layer when that file is actually modified.
-Follow the trace as a container starts from node:22 and edits config.json. First, it reads the base OS and Node runtime layers directly with zero copying. Next, when the app modifies config.json, Docker copies just that file into the container's writable top layer and edits the copy, leaving the shared base image untouched for every other container.
-Deleting the container throws away its top writable layer immediately. Any database records or uploads that must survive a container restart belong in a volume or external store, never inside the container layer.
-@ trace | Modifying one file inside a running container | Step | Image Layers (Read-Only) | Container Top Layer (Writable) | Other Containers See
-Start container | Base OS + Node + App | Empty | Unchanged base layers
-Read index.js | Served from App layer | Still empty | Same shared file
-Edit config.json | Original untouched | Copied & updated config.json | Original config.json
-Remove container | Kept in local image cache | Deleted permanently | Unaffected
+Suppose both reg-a (photography) and reg-b (robotics) run from the exact same club-reg:1.0 package on one Linux host. If Docker copied the entire 150 MB Node.js runtime and dependencies for every club copy, ten clubs would burn 1.5 GB of disk for identical files. Even worse, one club editing config.json must never corrupt the file read by the other club.
+A Docker image is a read-only template built from stacked filesystem layers, where each instruction adds a small layer storing only what changed. Copy-on-write (CoW) lets running containers share every read-only image layer beneath them without duplicating bytes. When a container starts, Docker places a thin, empty writable layer on top strictly for that container's private edits.
+Follow the diagram in Runtime Write mode as reg-a and reg-b both start from club-reg:1.0 (built from node:22-alpine, npm ci, and server.js plus config.json). While both containers only read server.js, both top layers stay empty and serve directly from the shared layer. The moment reg-a edits config.json, Docker copies just that single file up into reg-a's writable layer and modifies the copy. reg-b still reads the original config.json from the untouched read-only layer.
+Removing reg-a permanently deletes its writable top layer while leaving the club-reg:1.0 image and reg-b completely intact. Anything your club app must keep across replacements, like student registration rows or uploaded ID photos, never belongs in the writable layer; it needs a volume or external database. Predict first: if reg-a only reads server.js and never edits a file, how many extra bytes does its writable layer copy?
+@ trace | Modifying config.json inside reg-a while reg-b shares club-reg:1.0 | Step | Shared Image Layers (Read-Only) | reg-a Writable Layer | reg-b Sees
+Start reg-a and reg-b | node:22-alpine + node_modules + server.js | Empty | Original files
+Both read server.js | Served directly from Layer 3 | Still empty | Original server.js
+reg-a edits config.json | Original config.json untouched | Copy-up of config.json | Original config.json
+Remove reg-a | Kept in local image cache | Deleted permanently | Unaffected
 
 ## Building Images
-? Why should you copy package.json and run npm install before copying your source code? | Changing app code will not invalidate the cached dependency layer | Docker refuses to copy source files before JSON files | It encrypts node_modules inside the base OS layer | Cache invalidation cascades to every instruction after a changed layer.
+? Why should you copy package.json and run npm ci before copying your source code? | Changing app code will not invalidate the cached dependency layer | Docker refuses to copy source files before JSON files | It encrypts node_modules inside the base OS layer | Cache invalidation cascades to every instruction after a changed layer.
 ? What is the main payoff of a multi-stage Dockerfile? | Ship only compiled output in a tiny runtime image without build tools | Allow one container to run two different OS kernels | Double the speed of container DNS lookups | Compilers and source files stay in the discarded build stage.
-? You swap an unrelated comment in your app code and notice a 2-minute npm install re-runs on docker build. Which fix solves it? | Split COPY package.json and RUN npm install above COPY . . | Add --privileged to docker build | Rename the Dockerfile to Dockerfile.fast | Ordering stable dependencies earlier preserves the build cache.
+? You fix a typo in server.js and notice a 2-minute npm ci step re-runs during docker build. Which fix solves it? | Place COPY package.json package-lock.json and RUN npm ci before COPY . . | Add --privileged to docker build | Rename the Dockerfile to Dockerfile.fast | Ordering stable dependencies earlier preserves the build cache.
 ### dockerfile-build-cache | Dockerfile & Build Cache
-Imagine baking a cake where every step takes time, so you freeze completed steps in order. If you only change the frosting color at the end, you reuse the baked sponge layer instead of starting over from flour and eggs. If you change the flour, every step after it has to be redone.
-A Dockerfile is a plain-text recipe describing how to assemble an image step by step. Docker's build cache reuses any layer whose instruction and input files have not changed since the previous build, and invalidates every step below the first change.
-Trace the two builds in the table. When you put COPY package.json and RUN npm install before COPY . ., editing server.js skips the slow dependency install completely and only rebuilds the final copy step. Reversing the order forces Docker to re-download every package every time a single line of code changes.
-Always pair COPY . . with a .dockerignore file excluding node_modules, .git, and local logs. Otherwise, huge or noisy local folders break the cache and bloat the image context.
-@ table | Editing server.js with good vs bad layer order | Layer Order | Dependencies Changed? | Result on Rebuild
-COPY . . then npm install | No (only server.js) | Cache miss: slow npm install re-runs
-COPY package.json, npm install, then COPY . . | No (only server.js) | Cache hit: instant rebuild
-Edit package.json | Yes | Cache invalidated at COPY package.json
+You fix one validation message inside server.js for the club registration form and rebuild the image. Nothing in your dependency list changed, yet Docker spends two minutes re-downloading every package from npm. Repeating slow work for a one-line text edit slows down every bug fix right before club fest registration opens.
+A Dockerfile is a plain-text recipe listing the exact steps to assemble an image from top to bottom. Docker's build cache checks each step in order: if the instruction and its input files match a previous build, Docker reuses the saved layer (a cache hit). The moment one step changes (a cache miss), Docker must rebuild that step and every step below it because later steps might depend on the changed files.
+Toggle between the two edits in the diagram for club-reg:1.0. In the cache-friendly Dockerfile, FROM node:22-alpine comes first, COPY package.json package-lock.json ./ and RUN npm ci --omit=dev come second, and COPY server.js ./ (or COPY . .) comes last. When only server.js changes, Steps 1 and 2 are cache hits and the rebuild finishes in under a second. When you add a dependency in package.json, Step 2 becomes a cache miss, so npm ci runs again and Step 3 rebuilds after it.
+Always pair COPY . . with a .dockerignore file that excludes node_modules, .git, .env, and local log files. Otherwise a stray log edit or huge local folder can accidentally break your cache and leak secrets into the image context. Check yourself: if you edit a comment inside Dockerfile above RUN npm ci, or swap a package version in package.json, which steps become cache misses?
+@ table | Rebuilding club-reg:1.0 after editing server.js vs package.json | Change Made | Layer Order | Result on Rebuild
+Edit server.js only | COPY . . before npm ci | Cache miss: slow npm ci re-runs
+Edit server.js only | COPY package*.json + npm ci before COPY . . | Cache hit on npm ci: instant rebuild
+Edit package.json | COPY package*.json + npm ci before COPY . . | Cache miss at COPY package*.json; rebuilds below
 ### multi-stage-builds | Multi-Stage Builds
-Think of constructing a wooden table in a workshop full of saws, clamps, and sawdust, then moving only the finished table into your living room. Your guests do not need a table saw sitting next to the dining chairs.
-A multi-stage build uses multiple FROM statements inside one Dockerfile so a heavy builder stage compiles your app, and a minimal final stage copies only the compiled artifact (like a binary or dist/ folder) into a tiny runtime image.
-In the example below, the builder stage starts from node:22-alpine (with compilers and devDependencies) and produces dist/. The final stage copies only dist/ and production dependencies into a slim image, dropping build tools, source code, and caches from what ships to production.
-Smaller images pull faster across clusters, restart faster during traffic spikes, and expose a much smaller attack surface because shells and compilers are absent.
-@ table | Builder stage vs Final production stage | Stage | Contents Included | Typical Purpose
-Stage 1: builder | Source code, compilers, devDependencies | Compile TypeScript / Go / assets
-Stage 2: runtime | Built dist/ or binary + minimal runtime | Ship to production registry
-Discarded | Build cache, temp files, test tooling | Never enters final image
+The club registration app is now written in TypeScript. To compile it, the image needs the TypeScript compiler, test runners, and development packages (devDependencies). Shipping all of those tools into production produces a bloated 480 MB image, even though Node.js only needs the compiled JavaScript inside /app/dist to serve student registrations.
+A multi-stage build puts multiple FROM statements inside a single Dockerfile. Each FROM starts a fresh stage with its own filesystem. You compile your code inside a heavy builder stage, then start a clean runtime stage and copy only the finished artifact (/app/dist) and production packages across with COPY --from=builder.
+Follow the diagram from left to right. Stage 1 (builder, about 480 MB) pulls source code, compilers, tests, and devDependencies to produce /app/dist. Only /app/dist and package*.json (installed with npm ci --omit=dev) cross the arrow into Stage 2 (runtime, about 52 MB). Everything else from the builder stage, including compilers, raw source files, and build caches, stays behind and never enters the final shipped image.
+Smaller runtime images download faster on campus or cloud servers, start faster during registration traffic spikes, and reduce the attack surface because extra compilers and test tools are absent. Remember that Stage 2 does not inherit files automatically: if your app forgets to copy a static folder or template from builder, it will be missing at runtime. Check yourself: if a vulnerability is discovered inside a test runner used only in Stage 1, does it ship inside the runtime image?
+@ table | Multi-stage build for club-reg (480 MB builder to 52 MB runtime) | Stage | Contents Included | Ships to Production?
+Stage 1: builder (~480 MB) | Source code, TS compiler, devDependencies, tests | No (discarded after build)
+Stage 2: runtime (~52 MB) | node:22-alpine + prod node_modules + /app/dist | Yes (pushed & deployed)
+COPY --from=builder | Only /app/dist and package*.json | Crosses from Stage 1 to Stage 2
 
 # Runtime & Storage
 ## Containers in Practice
@@ -56,24 +56,24 @@ Discarded | Build cache, temp files, test tooling | Never enters final image
 ? When should you prefer a Docker named volume over a bind mount in production? | For persistent app data managed safely by Docker outside host directory paths | When you want live hot-reload from a laptop editor | To bypass Linux file permissions completely | Named volumes decouple storage from host source folders.
 ? Your app writes uploaded images to /app/uploads inside a container, and they vanish after redeploy. Why? | The files lived in the container's ephemeral writable layer instead of a volume | Docker deletes all PNG files during shutdown | Volumes automatically clear every night | Persistent data must be mounted outside the container layer.
 ### container-lifecycle | Container Lifecycle & Exit Codes
-Picture a theater stage. A play is written in a script (image), the cast is rehearsing (running), paused backstage (stopped), or the show ends and the stage is swept clean (removed). Each curtain call leaves a single number explaining how the show ended.
-The container lifecycle tracks a container from Created to Running, Paused, Exited, and Removed. When the container's main process (PID 1) stops, the container exits with a numeric exit code: 0 means clean success, 1 means an application error, and 128 + signal number means the OS killed it (137 for SIGKILL / out-of-memory, 143 for graceful SIGTERM).
-Look at the table below showing the most common exit codes you will debug in production. Because a container stays alive only while PID 1 is running, launching a background daemon that exits immediately causes the container to stop right away.
-Always handle SIGTERM gracefully in PID 1 so your server finishes in-flight requests and closes database connections before Docker sends a hard SIGKILL after the grace period (10 seconds by default).
-@ trace | Common container lifecycle transitions & codes | State | Trigger | Main Process (PID 1) | Meaning
-Running | docker run | Active | Serving requests normally
-Exited (0) | App returns 0 | Stopped | Clean finish
-Exited (1) | Uncaught exception | Stopped | App bug or bad config
-Exited (137) | OOM killer / SIGKILL | Killed | Out of memory or hard stop
+Halfway through club fest registration, the club-reg container suddenly disappears from docker ps. Running docker ps -a shows it stopped with Exited (137). Without knowing what PID 1 and exit codes mean, you cannot tell whether your code threw a bug, ran out of memory, or was shut down on purpose.
+Every container follows a lifecycle from Created to Running, Exited, and Removed. A container stays alive only as long as its main foreground process (PID 1, here node server.js) keeps running. When PID 1 stops, Docker records a numeric exit code: 0 means clean finish, 1 means an application error, and 128 + signal means an OS signal stopped it (137 = 128 + 9 for SIGKILL, 143 = 128 + 15 for graceful SIGTERM).
+Click through the four exit codes in the diagram to pair each state with its signal. Notice the crucial ambiguity on exit code 137: it tells you the kernel sent SIGKILL, which happens both when club-reg exceeds its memory limit (OOM killer) AND when docker stop waits 10 seconds for a SIGTERM handler that never finishes and force-kills the process. Always run docker inspect to check OOMKilled (true vs false) before blaming memory limits.
+Handle SIGTERM inside server.js so your app finishes active student registration requests and closes database connections cleanly (exiting with 0 or 143). Also remember: launching a background script that exits right away makes PID 1 stop immediately, killing the container even when everything looked healthy. Check yourself: if docker stop club-reg returns exit code 137 with OOMKilled=false, what likely happened during those 10 seconds?
+@ trace | Lifecycle exit codes for club-reg (PID 1: node server.js) | State | Trigger | OOMKilled? | Meaning
+Exited (0) | Migration or server returned 0 | false | Clean finish
+Exited (1) | Uncaught exception / missing DATABASE_URL | false | Application bug or config error
+Exited (143) | docker stop sent SIGTERM (128 + 15) | false | Graceful stop signal handled
+Exited (137) | Kernel SIGKILL (128 + 9) | true OR false | Ambiguous: OOM kill or 10s stop timeout
 ### volumes-bind-mounts | Volumes & Bind Mounts
-Imagine keeping your personal notebook in a locked desk drawer that stays in the office even when you swap laptops. Even if your old laptop dies and gets replaced, you open the drawer and all your notes are still right there.
-A volume is Docker-managed persistent storage stored outside a container's writable layer, so data survives container replacement and removal. A bind mount links a specific folder on the host machine (like ./src on your laptop) straight into the container path.
-Use the table below to pick the right mount. Bind mounts shine during local development when you edit code on your host and want instant hot-reload inside the container. Named volumes shine for databases and uploads because Docker manages permissions, location, and backups independently of your host layout.
-Never mount an empty named volume over a non-empty code folder expecting live edits, or conversely, remember that a bind mount of an empty host folder hides whatever files the image originally had at that path.
-@ table | Comparing container storage options | Storage Type | Managed By | Survives Container Removal? | Best Use Case
-Writable Layer | Container itself | No | Scratch / temp files
-Named Volume | Docker engine | Yes | Databases & persistent app state
-Bind Mount | Host filesystem path | Yes | Local dev source-code hot-reload
+Students submit their club registrations and upload ID photos into Postgres and /app/uploads. Then you fix a typo in server.js, remove the old container (docker rm), and start a brand-new container from club-reg:1.1. Suddenly every student registration is gone because the files were stored inside the deleted container's writable layer.
+A named volume is Docker-managed persistent storage that lives outside the container's writable layer, so data stays safe when containers are stopped, removed, and recreated. A bind mount links a specific directory on your host laptop (such as ./src) straight into the container path (/app/src), letting edits on your laptop appear inside the running container immediately.
+Step through the four buttons in the diagram to separate container lifecycle actions from storage deletion. On Stop & rm, files in the writable layer (/app/uploads with no mount) are wiped right away, while both the named volume club_data and the host bind mount ./src survive untouched. On Recreate, a new container mounts club_data and immediately reads all earlier registrations back. Only running docker volume rm club_data explicitly deletes the named volume; even then, the host ./src folder remains intact.
+Do not mount a bind mount of an empty host folder over a container path that already contains built files, because the empty host folder hides what the image originally had there. For production databases like Postgres, prefer named volumes so Docker manages file paths and permissions independently of your laptop directory layout. Predict first: if you run docker rm -f db and then start a new db container pointing -v club_data:/var/lib/postgresql/data, do the student rows return?
+@ table | Storage survival across lifecycle steps for club-reg | Storage Type | Mounted Path | Survives docker rm? | Survives docker volume rm? | Best Use Case
+Writable Layer | /app/uploads (unmounted) | No (deleted immediately) | N/A | Temporary scratch files
+Named Volume (club_data) | /var/lib/postgresql/data | Yes | No (deleted explicitly) | Production DB & uploads
+Bind Mount (./src) | /app/src | Yes | Yes (managed by host OS) | Live local dev hot-reload
 
 # Networking & Compose
 ## Multi-Container Apps
@@ -81,23 +81,23 @@ Bind Mount | Host filesystem path | Yes | Local dev source-code hot-reload
 ? Inside a container, what does localhost refer to? | That container's own loopback network namespace, not the host or sibling containers | The host laptop automatically | Every container running on the same machine | Each container has its own isolated network namespace.
 ? You publish -p 8080:80 on a web container. Which port do browsers on your host laptop open? | Port 8080 on the host, which forwards to port 80 inside the container | Port 80 directly on the host | Port 8080 inside the container only | The syntax is always hostPort:containerPort.
 ### docker-networking | Bridge, Host & User-Defined Networks
-Think of an apartment intercom system. Every apartment has its own private phone line (network namespace). Calling localhost dials your own kitchen phone, not your neighbor's apartment. To reach your neighbor, you dial their apartment name through the building switchboard (a user-defined bridge network).
-Docker networking connects containers via virtual networks. The default bridge connects containers only by IP, whereas a user-defined bridge includes embedded DNS so containers reach each other by name. Host mode removes network isolation so the container shares the host's IP and ports directly.
-Trace the comparison table below. When you run with -p 8080:80 on a bridge network, traffic arriving on host port 8080 is forwarded to container port 80. In host mode, no port mapping is needed because the app binds directly to the host interface, faster, but ports can collide between containers.
-A classic beginner bug is configuring an API container to connect to postgres://localhost:5432. Inside the API container, localhost means itself, not the database container, use the service name (db or postgres) on the shared user-defined network instead.
-@ table | Comparing Docker network drivers | Driver | DNS Name Resolution | Port Mapping Needed? | Typical Use Case
-Default bridge | No (IP only) | Yes (-p host:container) | Legacy quick runs
-User-defined bridge | Yes (by name) | Yes (for external access) | Multi-container apps on one host
-Host | Uses host DNS | No (shares host ports) | Max network perf / system tools
-None | Disabled | N/A | Fully isolated batch jobs
+You run two separate containers for the club registration app: api (Node.js on port 3000) and db (Postgres on port 5432). You configure api with postgres://localhost:5432/clubs because that worked on your laptop before Docker. Inside Docker, api immediately fails with connection refused, and you also cannot open port 3000 from your laptop browser.
+Docker isolates each container inside its own network namespace, so localhost inside api points strictly to api's own loopback interface, never to db or your laptop. To connect callers outside Docker, publish a port with -p 8080:3000 (hostPort:containerPort). To let containers talk by name, attach both to a user-defined bridge network (club_net), which runs an embedded DNS server that resolves container names like db to the right IP automatically.
+Switch between the three network modes in the diagram and trace both callers. Outside the network, your laptop browser hits localhost:8080, which forwards to api:3000. Inside club_net (User Bridge), api connects to db:5432 using embedded DNS. On the Default Bridge, embedded DNS is disabled, so api would have to guess a fragile IP like 172.17.0.3:5432. In Host Mode, container network isolation disappears completely: api binds directly to your host port 3000 without -p, which avoids translation overhead but risks port collisions.
+Never hardcode container IPs in app configuration, because recreating db can assign it a brand-new IP address. Using a user-defined bridge lets api keep db:5432 forever, even as containers restart. Check yourself: if your browser opens http://localhost:8080 while -p 8080:3000 is set, which exact address should api pass to Postgres inside club_net?
+@ table | Reaching club-reg api (outside) and db (inside) by network driver | Driver | Embedded DNS? | Host Port Flag | api Connects to db Via
+User-defined bridge (club_net) | Yes (name lookup) | -p 8080:3000 | db:5432
+Default bridge | No (raw IP only) | -p 8080:3000 | 172.17.0.3:5432 (fragile)
+Host mode | Uses host DNS | None (port collisions possible) | localhost:5432 (shared host net)
+None | Disabled | N/A | Isolated (no network)
 ### docker-compose | Docker Compose & Service Discovery
-Picture a restaurant opening shift. Instead of texting five different staff members individually every morning with instructions on which ovens, counters, and registers to use, the manager follows one opening checklist that starts everything together in the right order.
-Docker Compose is a tool that defines and runs a multi-container application from a single compose.yml file, automatically creating a shared user-defined network, named volumes, port mappings, and startup dependencies.
-In the trace below, running docker compose up starts the database, waits for its healthcheck to pass (when depends_on uses condition: service_healthy), and then starts the web API wired to db:5432 over the auto-created network. Running docker compose down stops and removes containers while keeping named volumes safe unless you pass -v.
-Remember that plain depends_on without a healthcheck only waits for the database container to start, not for Postgres to finish booting and accept connections, always add a healthcheck for reliable startup.
-@ trace | docker compose up lifecycle | Step | Network | Database (db) | Web API (api)
-Parse compose.yml | Plan app_default | Volume mounted | Config loaded
-Start db | Embedded DNS ready | Boots + runs healthcheck | Waiting
-db healthy | Name db resolves | Accepting port 5432 | Starts & connects to db:5432
-docker compose down | Removed | Stopped (volume kept) | Stopped & removed
+Starting club-reg with raw CLI commands now requires creating a network, creating a volume, booting Postgres with environment variables, waiting until Postgres actually accepts queries, and then launching api with the right connection string. One mistyped flag breaks the whole stack, and every new club developer has to repeat those commands by hand.
+Docker Compose reads a single compose.yml file to create and manage the entire multi-container app together. It automatically sets up a shared user-defined network (here club-reg_default with embedded DNS), attaches named volumes like club_data, maps ports (8080:3000), and wires startup ordering through depends_on.
+Toggle the three phases in the diagram to separate container startup from database readiness. When docker compose up -d starts db, the container enters Running right away, yet Postgres may still be initializing files and rejecting connections for a few seconds (db Booting). Because depends_on includes condition: service_healthy paired with a pg_isready healthcheck, Compose holds api back until db actually reports healthy (db Healthy). Only then does api start and open queries to db:5432. On docker compose down, Compose stops and removes api, db, and the network while keeping club_data safe on disk.
+A plain depends_on: [db] without condition: service_healthy only waits for the db container process to launch, not for Postgres to accept TCP queries on port 5432. Also avoid running docker compose down -v in production, because the -v flag wipes named volumes like club_data. Predict first: if you run docker compose down without -v and then docker compose up -d again, do student registrations reappear?
+@ trace | Startup and shutdown lifecycle for club-reg compose.yml | Phase | Network (club-reg_default) | db (postgres:16-alpine) | api (club-reg)
+db Booting | Created with embedded DNS | Running, healthcheck failing/pending | Waiting (0 queries sent)
+db Healthy | Resolves db -> container IP | pg_isready passes (port 5432 ready) | Starts & connects to db:5432
+compose down | Removed | Stopped & removed (club_data kept) | Stopped & removed
+compose down -v | Removed | Stopped & removed (club_data WIPED) | Stopped & removed
 `)

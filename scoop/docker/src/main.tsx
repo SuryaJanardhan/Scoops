@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
 import { CodeExamples } from '@scoops/core/code-examples'
 import {
+  BuildCacheVisual,
   ComposeStackSvg,
   DockerNetworkVisual,
   ImageLayerVisual,
@@ -15,7 +16,7 @@ import { dockerSnippets } from './snippets'
 const visuals = {
   'containers-vs-vms': <VmVsContainerSvg />,
   'images-layers': <ImageLayerVisual />,
-  'dockerfile-build-cache': <ImageLayerVisual />,
+  'dockerfile-build-cache': <BuildCacheVisual />,
   'multi-stage-builds': <MultiStageSvg />,
   'container-lifecycle': <LifecycleStateSvg />,
   'volumes-bind-mounts': <StorageMountsSvg />,

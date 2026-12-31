@@ -9,12 +9,12 @@ import { applications } from './scenes/applications'
 import './scenes/scenes.css'
 
 const scenes = { ...systems, ...networks, ...databases, ...algorithms, ...applications }
-const comparisons = new Set(['address-spaces-binding', 'containers-isolation', 'union-union-all', 'container-lifecycle'])
 
 export function Trace({ example, lessonId }: { example: Example; lessonId: string }) {
   const figure = useRef<HTMLElement>(null)
   const [index, setIndex] = useState(0)
-  const [playing, setPlaying] = useState(() => !comparisons.has(lessonId) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  // Start paused on a readable initial state so learners can study the setup before playing.
+  const [playing, setPlaying] = useState(false)
   const [visible, setVisible] = useState(false)
   const { rows } = example
   const draw = scenes[lessonId]

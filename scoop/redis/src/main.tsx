@@ -1,14 +1,23 @@
 import { createRoot } from 'react-dom/client'
 import { Course, Reading } from '@scoops/core/course'
 import { CodeExamples } from '@scoops/core/code-examples'
-import { ExpiryLab, WindowLimitLab, CacheAsideVisual, EvictionPolicyVisual } from './redis-visuals'
+import {
+  ExpiryLab,
+  DataStructuresVisual,
+  CacheAsideVisual,
+  WindowLimitLab,
+  EvictionPolicyVisual,
+  PubSubStreamsLocksVisual,
+} from './redis-visuals'
 import { redisSnippets } from './snippets'
 
 const visuals = {
   'redis-basics-strings': <ExpiryLab />,
-  'redis-rate-limiting': <WindowLimitLab />,
+  'redis-hashes-lists-sets': <DataStructuresVisual />,
   'cache-aside-invalidation': <CacheAsideVisual />,
+  'redis-rate-limiting': <WindowLimitLab />,
   'rdb-aof-persistence': <EvictionPolicyVisual />,
+  'pubsub-streams-locks': <PubSubStreamsLocksVisual />,
 } as Record<string, React.ReactNode>
 
 createRoot(document.getElementById('root')!).render(<Course id="redis" custom={(lesson) => {

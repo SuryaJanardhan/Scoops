@@ -4,93 +4,95 @@ export const k8sGroups = readCourse(`
 # Cluster Foundations
 ## Architecture
 ? Which Kubernetes component stores the cluster's desired and live state as the single source of truth? | etcd | kube-proxy | containerd | Only the API server reads and writes cluster state inside etcd.
-? What happens when a Pod crashes inside a Deployment configured with replicas: 3? | The controller notices live count dropped to 2 and schedules a replacement Pod | All three Pods are permanently deleted | The Ingress rewrites YAML back to replicas: 2 | Kubernetes constantly reconciles actual state toward desired state.
-? You run kubectl apply on a new Deployment, and the Pod stays stuck in Pending. Which control-plane component has not placed it yet? | The kube-scheduler | kube-proxy | The Ingress controller | Scheduling assigns a Pod to a specific worker node with enough capacity.
+? What happens when one Pod crashes inside reg-deploy configured with replicas: 3? | The controller sees Ready and Running drop below 3 and creates a replacement Pod | All three Pods are permanently deleted | The Service rewrites YAML back to replicas: 2 | Kubernetes constantly reconciles actual state toward desired state.
+? You run kubectl apply on reg-deploy, and reg-pod-4 stays stuck in Pending. Which control-plane component has not placed it yet? | The kube-scheduler | kube-proxy | The Ingress controller | Scheduling assigns a Pod to a specific worker node with enough capacity.
 ### k8s-architecture | Control Plane & Worker Nodes
-Your app needs three running copies. In Kubernetes, each copy here runs in a Pod, a group of containers that share a network address. A worker node is a machine that can run Pods.
-Kubernetes manages a group of machines called a cluster. The control plane records what should be running and coordinates changes. Worker nodes run the containers. A controller repeatedly compares the desired state with what exists and acts on the difference. This is called reconciliation.
-When you apply a Deployment for three replicas, the API server stores the configuration in etcd, the cluster’s data store. Controllers create the missing Pod records. The scheduler assigns each Pod to a node. The node’s agent, called the kubelet, starts the containers. A Pod may still need time to become ready to serve requests.
-A failed container can restart inside its existing Pod. When an entire Pod disappears, its controller can create a replacement. Watch the difference between a Pod being created and one that can serve traffic.
-@ trace | How a Deployment reaches 3 running Pods | Step | Control Plane | Worker Nodes | Live Replicas
-kubectl apply | API server saves desired=3 in etcd | Waiting | 0 / 3
-Reconcile | Controller creates 3 Pod objects | Waiting | 0 / 3
-Schedule | kube-scheduler picks nodes | kubelet pulls image & starts | 3 / 3
-Node dies | Controller detects missing Pod | Schedules replacement on healthy node | 2 → 3 / 3
+On the morning of your college fest, three copies of the club registration service must stay online so students can sign up without waiting. If one copy crashes, nobody wants to wake up at midnight to restart it by hand. A group of containers that share one IP address and network space is called a Pod, and each machine that runs Pods is a worker node.
+Kubernetes turns a set of machines into one cluster. The control plane stores your target in etcd (the cluster database), exposes changes through the API server, runs controllers that notice drift between desired and live state, and uses the kube-scheduler to place new Pods onto nodes. On each worker node, the kubelet starts containers and reports health back. Continuously comparing desired state to live state and fixing the gap is called reconciliation. Before reading the diagram below, check the three counts: desired replicas (3), running Pods (3), and ready endpoints (3).
+Click Remove a Pod in the diagram and watch those three numbers separate. When reg-pod-3 disappears, the controller creates reg-pod-4, and the kube-scheduler assigns it to a healthy node. Running returns to 3 once the container starts, yet Ready stays at 2 while reg-pod-4 is still booting. Only after reg-pod-4 passes its startup checks does it join the Ready pool.
+Do not assume a Running Pod can serve student requests right away. A container can be running while it still loads database connections or caches. Predict which count drops first if a node loses power: Ready and Running drop immediately, while Desired in etcd stays at 3.
+@ trace | How reg-deploy reaches 3 Ready Pods | Step | Control Plane | Worker Nodes | Counts (Desired / Running / Ready)
+kubectl apply | API server saves desired=3 in etcd | Waiting | 3 / 0 / 0
+Reconcile | Controller creates 3 Pod records | Waiting | 3 / 0 / 0
+Schedule & boot | kube-scheduler assigns nodes | kubelet starts reg-pod-1, 2, 3 | 3 / 3 / 0 → 3
+Remove reg-pod-3 | Controller creates reg-pod-4 | kubelet starts replacement | 3 / 2 → 3 / 2 → 3
 ### pods-labels-selectors | Pods, Labels & Selectors
-Picture a lunchbox (Pod) holding one main sandwich (your app container) and sometimes a small sauce cup (a tightly coupled helper container) that always travels together and shares the same napkin and table.
-A Pod is the smallest deployable unit in Kubernetes, a wrapper around one or more tightly coupled containers that share the same IP address, network namespace, and mounted volumes. Labels are key-value tags (like app: api, env: prod) attached to Pods, and selectors are queries that group matching Pods for Services and Deployments.
-Look at the table comparing Pod properties. Every Pod receives its own ephemeral cluster IP, meaning if a Pod dies and gets replaced, the new Pod gets a brand-new IP. Because hardcoding Pod IPs breaks instantly, Kubernetes controllers and Services rely on label selectors to find whichever healthy Pods currently match app: api.
-Treat Pods as disposable cattle, never permanent pets. Do not deploy bare Pods directly in production because nothing recreates a standalone Pod when its node restarts, always wrap it in a Deployment or StatefulSet.
-@ table | Why Services use labels instead of Pod IPs | Property | Direct Pod IP | Label Selector (app: api)
-After Pod restart | Old IP dies; traffic fails | Service updates Endpoints automatically
-Scaling 2 → 5 Pods | Client must learn 3 new IPs | Selector matches all 5 Pods automatically
-Canary rollout | Manual traffic split | Shared label routes subset seamlessly
+Suppose reg-pod-2 crashes on its worker node and Kubernetes replaces it with reg-pod-4 on a different node. The old Pod had IP 10.244.2.19, and the new Pod starts with IP 10.244.2.41. Any student client or script that hardcoded the old IP now fails, even though three healthy copies exist.
+A Pod is the smallest deployable unit in Kubernetes, wrapping one or more tightly coupled containers that share an IP address and volumes. Labels are simple key-value tags attached to Pods, such as app: club-reg and env: prod. A selector is a query that groups every Pod carrying those labels. Before looking at the table, notice the starting rule: keep the label app: club-reg identical across every replacement Pod.
+When reg-pod-2 disappears, its IP 10.244.2.19 vanishes with it. reg-pod-4 starts with 10.244.2.41, yet it still wears the label app: club-reg. Because the Service selects by label rather than IP, it removes 10.244.2.19 and adds 10.244.2.41 once reg-pod-4 passes readiness. Scaling from 3 to 5 Pods follows the same rule: add two more Pods with app: club-reg and traffic spreads automatically.
+Never run a bare Pod directly for a live service. If a standalone Pod is deleted or its node reboots, no controller recreates it. Always manage Pods through a controller like a Deployment. Check yourself: if someone deploys reg-pod-4 with a typo label app: clubreg, why does it receive zero traffic? Its label no longer matches the selector app: club-reg.
+@ table | Replacing a Pod: direct IP vs label selector | Event | Hardcoded Pod IP (10.244.2.19) | Label Selector (app: club-reg)
+reg-pod-2 crashes | Old IP stops answering; requests fail | Controller creates reg-pod-4 (10.244.2.41) with same label
+reg-pod-4 becomes Ready | Caller never learns the new IP | Service automatically swaps old IP for 10.244.2.41
+Scale 3 → 5 Pods | Caller must be reconfigured with 2 new IPs | Selector automatically includes all 5 Ready Pods
 
 # Workloads & Rollouts
 ## Self-Healing Apps
 ? What is the main difference between a readinessProbe and a livenessProbe? | Readiness controls Service traffic; liveness restarts a stuck container | Liveness creates a new Service; readiness deletes the Deployment | Both reboot the entire worker node on failure | Failing readiness removes the Pod IP from Endpoints without killing it.
 ? Why do Deployments manage Pods through a ReplicaSet instead of creating Pods directly? | ReplicaSets track versioned Pod templates so rollouts and rollbacks stay clean | Pods cannot run on Linux without a ReplicaSet binary | Services refuse to route to Deployments | Each rollout creates a new ReplicaSet and shifts counts gradually.
-? During a rolling update, your new Pod starts returning HTTP 500 on startup before its cache warms up. Which setting stops users from seeing errors? | Configure a readinessProbe so traffic waits until the Pod reports ready | Remove maxUnavailable from the Deployment | Increase CPU limits by 10x | Kubernetes only routes traffic to Pods passing readiness checks.
+? During a rolling update of reg-deploy, reg-v2-a returns HTTP 500 while its cache warms up. What keeps students from seeing errors? | Configure a readinessProbe so traffic waits until reg-v2-a reports ready | Remove maxUnavailable from the Deployment | Increase CPU limits by 10x | Kubernetes only routes traffic to Pods passing readiness checks.
 ### deployments-rollouts | ReplicaSets & Deployments
-Three copies of v1 are serving customers. You want to replace them with v2 without sending requests to a copy that is still starting.
-A ReplicaSet works to maintain a chosen number of Pods. A Deployment manages ReplicaSets as the application changes. A rolling update replaces old Pods gradually while checking that enough capacity stays available.
-Here the desired count is three, and the rollout permits one extra Pod. Start one v2 Pod and wait for it to become ready. Retire one v1 Pod, then repeat. If the new Pod never becomes ready, the rollout can stall. An operator or deployment system can then choose to roll back.
-Readiness determines which copies can receive traffic. A running process may still be loading data. A failed rollout does not automatically restore the previous release.
-@ trace | Zero-downtime rolling update (v1 → v2) | Step | ReplicaSet v1 | ReplicaSet v2 | Users See
-Steady state | 3 Ready | 0 | 100% v1
-Step 1 | 3 Ready | 1 Starting → Ready | ~75% v1, 25% v2
-Step 2 | 2 Ready | 2 Ready | ~50% v1, 50% v2
-Complete | 0 (kept for rollback) | 3 Ready | 100% v2
+Three copies of the club registration service (club-reg:1.0) are accepting sign-ups. You need to release club-reg:2.0 during registration hour without dropping a single student's form. If you stop all three old Pods before starting new ones, the site goes dark.
+A ReplicaSet keeps a fixed number of identical Pods running from one template. A Deployment owns ReplicaSets and manages changes from one version to the next. A rolling update starts new Pods alongside old Pods using two rules: maxSurge (how many extra Pods may run above the desired count) and maxUnavailable (how many Ready Pods may be missing during the update). Here the starting values are desired: 3, maxSurge: 1, and maxUnavailable: 0.
+Walk through the diagram across its named states. At Steady v1, desired, running, and ready are all 3. In v2 Starting, Kubernetes starts a fourth Pod (reg-v2-a), so Running is 4 while Ready stays 3 and students still hit 100% v1. Now click v2 Fails Readiness: reg-v2-a is Running, yet its probe returns 500, so it stays outside the Ready endpoints box and the rollout stalls safely with v1 serving 100% of traffic. Only when reg-v2-a passes readiness (v2 Ready Surge) does it join traffic, letting Kubernetes retire one v1 Pod and repeat until Complete v2 (3/3/3 on v2).
+A failed rollout does not roll itself back automatically. Kubernetes leaves the broken Pod outside Ready traffic and keeps the previous ReplicaSet intact so an operator or pipeline can inspect logs or run kubectl rollout undo. Ask yourself: if maxSurge were 1 and maxUnavailable were 1, how many Pods could be running at once, and what is the minimum Ready count? Up to 4 running, with at least 2 Ready.
+@ trace | Rolling update of reg-deploy (v1 → v2, maxSurge: 1, maxUnavailable: 0) | State | Desired / Running / Ready | ReplicaSet v1 / v2 | Student Traffic
+Steady v1 | 3 / 3 / 3 | 3 Ready / 0 | 100% v1
+v2 Starting | 3 / 4 / 3 | 3 Ready / 1 Starting | 100% v1
+v2 Fails Readiness | 3 / 4 / 3 | 3 Ready / 1 Not Ready | 100% v1 (rollout stalled)
+v2 Ready (Surge) | 3 / 4 / 4 | 3 Ready / 1 Ready | 75% v1, 25% v2
+Complete v2 | 3 / 3 / 3 | 0 (kept for rollback) / 3 Ready | 100% v2
 ### probes-rollbacks | Rolling Updates, Readiness & Liveness Probes
-Think of a restaurant host and a kitchen manager. The host (readinessProbe) checks whether a table is clean before seating new guests. The manager (livenessProbe) checks whether a chef is actually still awake and cooking, if not, the manager swaps in a fresh chef.
-A readinessProbe tells Kubernetes when a container is ready to receive traffic from a Service (failing removes the Pod from Service Endpoints). A livenessProbe tells Kubernetes when a deadlocked container should be restarted. A startupProbe gives slow-booting apps extra time before liveness kicks in.
-Compare the three probes in the table below. Never point a livenessProbe at a shared external database, if the database blips for 5 seconds, every single API Pod fails liveness and restarts simultaneously in a self-inflicted crash storm.
-Keep readiness probes thorough enough to verify critical dependencies, while keeping liveness probes cheap and focused on whether the process itself is alive and responsive.
-@ table | Choosing the right Kubernetes probe | Probe Type | Question It Answers | Action On Failure
-startupProbe | Has the app finished initial boot? | Delays liveness/readiness; kills if timeout
-readinessProbe | Can this Pod accept user traffic now? | Removes Pod from Service Endpoints
-livenessProbe | Is the app process deadlocked or frozen? | Restarts the container
+When reg-v2-a starts up, the process is alive in Linux, so Kubernetes marks it Running. Yet it still needs 15 seconds to load the event schedule from the database, and until then every registration request returns HTTP 500. Without a health check, Kubernetes sends students straight into those errors.
+Kubernetes gives you three probes for three different questions. A startupProbe pauses the other two probes while a slow container finishes initial boot. A readinessProbe checks whether a Pod can accept traffic right now; if it fails, the Pod stays Running and simply leaves the Service's Ready endpoints. A livenessProbe checks whether the container process is deadlocked or frozen; if it fails, kubelet restarts that container.
+Compare all three rows in the table using club-reg:2.0. During boot, startupProbe waits up to 60 seconds (12 checks × 5 seconds). Once booted, readinessProbe calls /ready every 5 seconds; if a temporary database hiccup makes /ready return 500, reg-v2-a drops out of traffic without losing its process memory or restarting. Meanwhile livenessProbe calls a lightweight /healthz every 10 seconds to detect a frozen web server that needs a restart.
+Never point a livenessProbe at a shared database. If the database stalls for 10 seconds, every single registration Pod fails liveness and restarts together, turning a brief blip into a full outage. Predict what happens when a stalled rollout fails readinessProbe for 10 minutes while livenessProbe passes: the container does not restart, zero traffic reaches it, and v1 keeps serving students.
+@ table | Choosing the right probe for club-reg | Probe Type | Question It Answers | Effect on Failure
+startupProbe | Has club-reg finished initial boot? | Delays readiness/liveness; restarts after timeout
+readinessProbe | Can this Pod accept student requests now? | Removes Pod IP from Ready endpoints (no restart)
+livenessProbe | Is the app process frozen or deadlocked? | Restarts the container
 
 # Networking & Configuration
 ## Traffic & Config
-? Which Kubernetes Service type exposes an app only inside the cluster on a stable virtual IP? | ClusterIP | NodePort | LoadBalancer | ClusterIP is the default internal-only Service type.
-? Why should ConfigMaps be separated from container images? | Change environment settings without rebuilding and re-pushing the image | ConfigMaps automatically encrypt all values with KMS | Containers cannot read environment variables without them | ConfigMaps decouple configuration from immutable image artifacts.
-? Your app has CPU request 250m and limit 1000m. Which value does the kube-scheduler use when deciding which node has room for the Pod? | The request (250m) | The limit (1000m) | The average of request and limit | Scheduling reserves resources based on requests; limits cap burst usage.
+? Which Kubernetes Service type exposes reg-svc only inside the cluster on a stable virtual IP? | ClusterIP | NodePort | LoadBalancer | ClusterIP is the default internal-only Service type.
+? Why should ConfigMaps like reg-config be separated from container images? | Change environment settings without rebuilding and re-pushing the image | ConfigMaps automatically encrypt all values with KMS | Containers cannot read environment variables without them | ConfigMaps decouple configuration from immutable image artifacts.
+? reg-deploy has CPU request 250m and limit 1000m. Which value does the kube-scheduler use to pick a worker node with room? | The request (250m) | The limit (1000m) | The average of request and limit | Scheduling reserves resources based on requests; limits cap burst usage.
 ### services-ingress | Services (ClusterIP, NodePort, LoadBalancer)
-Picture calling a company's main reception number instead of memorizing the changing desk extensions of individual employees. Employees join, leave, or move desks, yet the reception number never changes and always forwards you to someone available.
-A Service gives a dynamic set of Pods matching a label selector one stable virtual IP and internal DNS name (like api.default.svc.cluster.local). ClusterIP keeps traffic internal, NodePort opens a high port (30000–32767) on every node, and LoadBalancer asks the cloud provider for an external load balancer.
-Trace the table below from internal to public exposure. Use ClusterIP for internal microservices talking inside the cluster, NodePort for bare-metal debugging or custom routing, and LoadBalancer or Ingress to expose HTTP APIs cleanly to the internet.
-Watch out for targetPort versus port on a Service: port is what callers dial on the Service IP, while targetPort is the port your container actually listens on inside the Pod.
-@ table | Comparing Kubernetes Service types | Type | Reachable From | Typical Use Case
-ClusterIP | Inside the cluster only | Internal APIs, Redis, DBs
-NodePort | Every node's IP:30000–32767 | Local clusters / custom edge
-LoadBalancer | Public cloud IP | Direct external TCP/UDP or Ingress backing
+Even with label selectors, another service inside the cluster still needs one reliable address to call for club registration. Meanwhile, students on their phones are outside the cluster and need a public path in. You also have to separate the port callers dial from the port your container actually listens on.
+A Service provides a stable virtual IP and internal DNS name (such as reg-svc.default.svc.cluster.local) in front of Ready Pods matching a selector. Its port field is what callers dial (80), and targetPort is what the container listens on (3000). Kubernetes defines three main Service types: ClusterIP (internal virtual IP only), NodePort (opens a port from 30000 to 32767 on every node), and LoadBalancer (requests an external load balancer from the cloud provider).
+Switch between the tabs in the diagram above. ClusterIP keeps checkin-pod traffic inside the cluster. NodePort opens port 30080 on every node and forwards to reg-svc:80. Now look closely at LoadBalancer: Kubernetes defines the LoadBalancer contract, not how the cloud delivers packets. One common implementation forwards from the cloud load balancer through NodePort 30080, while a direct-mode provider routes straight to Ready Pod IPs without using NodePorts at all.
+Do not assume every cloud LoadBalancer relies on NodePorts, and do not confuse port with targetPort. If you set targetPort to 8080 when club-reg listens on 3000, the Service looks healthy yet every request gets connection refused. Before moving on, check yourself: which Service type fits an internal Redis cache that students should never reach directly? ClusterIP.
+@ table | Comparing Kubernetes Service types | Type | Reachable From | How Traffic Reaches Pods
+ClusterIP | Inside the cluster only | Virtual IP (10.96.4.12:80) → Ready Pods (:3000)
+NodePort | Every worker node IP:30080 | NodePort → reg-svc:80 → Ready Pods (:3000)
+LoadBalancer | Public cloud IP | Via NodePort (one common implementation) or direct to Pod IPs (provider-dependent)
 ### ingress-routing | Ingress & Path Routing
-Think of a shopping mall entrance directory. You enter through one front door (one public IP with TLS), check the sign, and walk straight to /shop, /api, or /docs, instead of building a separate street entrance and paying for a separate security guard for every single store.
-An Ingress is an HTTP/HTTPS routing layer that sits in front of multiple Services, routing requests by hostname or URL path (for example, api.example.com → api-svc and /admin → admin-svc) while handling TLS termination in one place.
-Look at the table below showing a single public IP serving three internal ClusterIP Services. Without Ingress, every public microservice would need its own expensive cloud LoadBalancer IP and its own TLS certificate configuration.
-An Ingress YAML resource does nothing by itself, your cluster must have an Ingress controller (such as NGINX, Traefik, or Caddy) running to watch those rules and actually proxy the traffic.
-@ table | Path and host routing behind one Ingress | Request | Matched Rule | Target Service
-https://shop.test/ | Host shop.test, path / | web-svc:80
-https://shop.test/api/orders | Host shop.test, path /api | api-svc:3000
-https://admin.test/ | Host admin.test, path / | admin-svc:8080
+Your college fest platform now has three internal ClusterIP Services: web-svc for the home page, reg-svc for sign-ups, and admin-svc for organizers. Giving every single Service its own cloud LoadBalancer means paying for three public IPs and renewing three separate TLS certificates.
+An Ingress sits in front of multiple Services as an HTTP and HTTPS router. It watches hostnames and URL paths, terminates TLS in one place, and forwards each request to the matching ClusterIP Service. An Ingress YAML file is only a set of rules; nothing happens until an Ingress controller (such as NGINX, Traefik, or Envoy) runs inside the cluster to read those rules and proxy requests.
+Open the Ingress tab in the diagram above to follow two requests arriving at one public address for club.campus.test. A student visiting /register matches the prefix rule and moves through reg-svc:80 to the three Ready registration Pods. An organizer visiting /admin matches the admin rule and moves through admin-svc:8080 to admin-pod. Both share the same TLS certificate at the Ingress.
+Remember that an Ingress does not replace Services; it forwards to them. If you misspell the backend service name or create the Ingress without an installed controller, every request fails or stays without an address. Predict what happens when someone visits club.campus.test/api/status if no /api rule exists: it falls through to the matching / rule (web-svc:80) or returns 404 if no default path is configured.
+@ table | Host and path routing behind one Ingress (club.campus.test) | Request | Matched Rule | Target Service
+https://club.campus.test/ | Host club.campus.test, path / | web-svc:80
+https://club.campus.test/register | Host club.campus.test, path /register | reg-svc:80 (3 Ready Pods)
+https://club.campus.test/admin | Host club.campus.test, path /admin | admin-svc:8080 (1 Ready Pod)
 ### configmaps-secrets | ConfigMaps & Secrets
-Imagine writing a recipe once, then pinning different sticky notes on the fridge for different kitchens: Mild Spice for Home, Extra Spicy for Catering. You never rewrite the printed cookbook just to tweak one setting.
-A ConfigMap stores non-sensitive key-value configuration (feature flags, URLs, ports) separately from container images. A Secret holds sensitive data (API keys, DB passwords, TLS certificates) and can be injected into Pods as environment variables or mounted read-only files.
-Trace the separation in the table below. Injecting config via ConfigMaps lets the exact same immutable Docker image move cleanly from staging to production just by swapping the attached ConfigMap and Secret.
-Important security gotcha: default Kubernetes Secrets are only base64-encoded, NOT encrypted! Enable encryption at rest in etcd and use RBAC (or an external secrets manager like Vault/Cloud Secrets) in real production clusters.
-@ table | ConfigMap vs Secret vs Image ENV | Source | Stored As | Intended Data | Safe for Sensitive Keys?
-Dockerfile ENV | Baked into image layer | Static defaults | No
-ConfigMap | Plain text in etcd | URLs, flags, config files | No
-Secret | Base64 in etcd (encrypt at rest!) | Passwords, tokens, TLS certs | With encryption + RBAC
+You want to run the exact same club-reg:2.0 image in staging and production, with one difference: staging uses debug logs and a test database, while production uses info logs and the real database password. Baking those values into the Docker image forces a rebuild for every tiny tweak and risks leaking passwords inside image layers.
+A ConfigMap stores non-sensitive settings such as LOG_LEVEL and CAMPUS_URL as plain text in etcd. A Secret stores sensitive values such as DATABASE_URL or TLS certificates. Pods can consume either one in two ways: as environment variables when the container starts, or as read-only mounted files on disk.
+Compare how updates behave in the table below. If you mount reg-config as a volume directory, kubelet eventually syncs updated values into the running container without restarting the Pod (note: single-file subPath mounts do not auto-update). If you inject reg-config or reg-secret as environment variables, a running process never sees edits until the Pod is restarted or replaced.
+Important gotcha: default Kubernetes Secrets are only base64-encoded, not encrypted! Anyone with read access to Secrets in that namespace can decode DATABASE_URL in one second. Always enable etcd encryption at rest and tighten RBAC, or pull credentials from an external secrets manager. Ask yourself: you edit LOG_LEVEL from info to debug in reg-config, yet an existing Pod keeps printing info logs. What is the most likely reason? It reads LOG_LEVEL from an environment variable (or subPath mount), so it needs a restart.
+@ table | Config sources and update behavior | Source | Stored As | Update Reaches Running Pod? | Safe for Passwords?
+Dockerfile ENV | Baked in image layer | No (requires image rebuild) | No
+ConfigMap (env var) | Plain text in etcd | No (requires Pod restart) | No
+ConfigMap (volume mount) | Plain text in etcd | Yes after kubelet sync (not subPath) | No
+Secret | Base64 in etcd (encrypt at rest) | Env: restart; volume: sync | Only with encryption + RBAC
 ### requests-limits-hpa | Requests, Limits & Horizontal Autoscaling
-Picture renting a desk at a coworking space. Your guaranteed desk space (request) is reserved strictly for you even when the office fills up. The ceiling on how many spare chairs you can borrow during a burst (limit) stops one team from taking over the whole floor.
-Resource requests tell kube-scheduler how much CPU and memory to reserve for a Pod on a node. Resource limits cap how much a running container may consume (CPU gets throttled when hit; memory triggers an OOMKill exit code 137). A HorizontalPodAutoscaler (HPA) automatically adds or removes Pod replicas based on observed metrics like CPU utilization.
-Follow the trace as traffic spikes on an API Deployment with CPU request 250m and target utilization 70%. When average CPU climbs to 210m (84%), the first estimate is 2 × 84 ÷ 70 = 2.4, rounded up to 3 replicas. If demand stays high, a later measurement can lead to a fourth replica. The example shows the pool after that additional adjustment.
-Never skip setting memory requests and limits in production, one leaking container without a memory limit can trigger the node's OOM killer and knock unrelated healthy Pods off the same machine.
-@ trace | HPA scaling on a traffic spike (target 70% CPU) | Step | Traffic | Avg CPU vs Request (250m) | Replicas
-Calm | 100 req/s | 100m (40%) | 2
-Spike | 350 req/s | 210m (84% > 70%) | 2 → scaling
-Stabilized | 350 req/s | 115m (46%) | 4
-Cooldown | 100 req/s | 60m (24%) | 4 → 2
+Five minutes before ticket sales open, registration traffic triples. If one Pod has no resource guardrails, it can starve neighboring Pods on the same node or crash the node's memory. At the same time, three Pods may not be enough CPU during the rush, yet leaving ten Pods running all week wastes money.
+Resource requests tell the kube-scheduler how much CPU and memory to reserve for each Pod before placing it (here: 250m CPU, 256Mi memory). Resource limits cap what a container may burst to (here: 1000m CPU, 512Mi memory): hitting a CPU limit throttles the process, while exceeding a memory limit triggers an OOMKill (exit code 137). A HorizontalPodAutoscaler (HPA) checks observed utilization against your target percentage and adjusts desired replicas using: ceil(currentReplicas × currentUtilization ÷ targetUtilization).
+Trace the exact arithmetic in the table for reg-deploy (CPU request 250m, target 70%, minReplicas 3, maxReplicas 8). In calm traffic (120 req/s), the 3 Pods average 100m each (300m total, or 100 ÷ 250 = 40%). When traffic spikes to 300 req/s, total load jumps to 630m across 3 Pods: 210m per Pod (210 ÷ 250 = 84%). Because 84% exceeds 70%, HPA computes ceil(3 × 84 ÷ 70) = ceil(3.6) = 4 replicas. Once the 4th Pod becomes Ready, the same 630m load divides four ways to 157.5m per Pod (63%). That is within the example’s 10% tolerance around the 70% target, so it keeps four replicas. During cooldown back to 300m total, 75m per Pod is 30%, so HPA computes ceil(4 × 30 ÷ 70) = ceil(1.71) = 2 and clamps back to minReplicas: 3.
+Notice how changing the CPU request directly changes the reported utilization even when actual CPU work does not change. If you halved the request from 250m to 125m while usage stayed at 100m, utilization would jump from 40% to 80% and trigger unnecessary scaling. Check yourself: why does the HPA stay at 3 replicas instead of dropping to 2 during cooldown? Because minReplicas is set to 3.
+@ table | HPA arithmetic for reg-deploy (request: 250m, target: 70%, min: 3, max: 8) | Phase | Total Load & Req/s | Avg CPU per Pod (% of 250m) | HPA Calculation | Replicas
+Calm | 300m (120 req/s) | 100m (40%) | Below 70%, at min | 3
+Spike | 630m (300 req/s) | 210m (84%) | ceil(3 × 84 ÷ 70) = ceil(3.6) = 4 | 3 → 4
+Stabilized | 630m (300 req/s) | 157.5m (63%) | Within tolerance, keep current size | 4
+Cooldown | 300m (120 req/s) | 75m (30%) | ceil(4 × 30 ÷ 70) = 2, clamped to min 3 | 4 → 3
 `)

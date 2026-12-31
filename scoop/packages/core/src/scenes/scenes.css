@@ -95,11 +95,151 @@
 .meeting-chart div { padding-block: 6px; text-align: center; border: 1px solid var(--line); background: var(--surface); border-radius: 5px; }
 .meeting-chart [data-status="kept"] { border-color: var(--sage); background: var(--takeaway-bg); }
 .meeting-chart [data-status="conflict"] { border-color: var(--accent); text-decoration: line-through; }
-.resize-frame { width: min(100%, 320px); aspect-ratio: 4/3; display: grid; place-items: center; margin: auto; }
-.resize-frame > div { width: 100%; aspect-ratio: 4/3; position: relative; outline: 1px solid var(--sage); background: var(--takeaway-bg); }
-.resize-frame[data-step="1"] > div, .resize-frame[data-step="2"] > div { width: 50%; }
-.resize-frame[data-step="2"] > div { box-shadow: 0 -6.25cqw var(--line), 0 6.25cqw var(--line); }
-.resize-frame i { display: block; position: absolute; width: 10px; height: 10px; background: var(--accent-strong); border-radius: 50%; left: 31.25%; top: 20.833%; translate: -50% -50%; }
+.resize-layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 260px);
+  grid-template-rows: auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 8px;
+  width: 100%;
+  max-width: 310px;
+  margin: auto;
+  font: 11px/1.2 'JetBrains Mono', monospace;
+  color: var(--muted);
+}
+.resize-axis-x { grid-column: 2; grid-row: 1; text-align: center; }
+.resize-axis-y {
+  grid-column: 1;
+  grid-row: 2;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-align: center;
+  white-space: nowrap;
+}
+.resize-square {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.resize-layout[data-step="scaled"] .resize-square {
+  outline: 1.5px dashed var(--muted);
+  outline-offset: -1px;
+  background: var(--surface);
+}
+.resize-layout[data-step="padded"] .resize-square {
+  outline: 1.5px solid var(--strong);
+  outline-offset: -1px;
+  background: var(--surface);
+}
+.resize-pad {
+  flex: 0 0 12.5%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  color: var(--muted);
+  box-sizing: border-box;
+}
+.resize-layout[data-step="padded"] .resize-pad {
+  background: repeating-linear-gradient(-45deg, var(--sunken), var(--sunken) 4px, var(--line) 4px, var(--line) 8px);
+  color: var(--strong);
+  font-weight: 600;
+}
+.resize-layout[data-step="padded"] .resize-pad.top {
+  border-bottom: 1px dashed var(--sage);
+  justify-items: end;
+  padding-right: 8px;
+}
+.resize-layout[data-step="padded"] .resize-pad.bottom { border-top: 1px dashed var(--sage); }
+.resize-image {
+  position: relative;
+  flex: 0 0 75%;
+  width: 100%;
+  background: var(--takeaway-bg);
+  outline: 1.5px solid var(--sage);
+  outline-offset: -1px;
+  box-sizing: border-box;
+}
+.resize-origin {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  font-size: 10px;
+  color: var(--sage);
+  font-weight: 600;
+}
+.resize-origin-square {
+  color: var(--strong);
+  z-index: 2;
+}
+.resize-guide-x {
+  position: absolute;
+  top: 20.833%;
+  left: 0;
+  width: 31.25%;
+  border-top: 1px dashed var(--accent);
+}
+.resize-guide-y {
+  position: absolute;
+  top: 0;
+  left: 31.25%;
+  height: 20.833%;
+  border-left: 1px dashed var(--accent);
+}
+.resize-pad-span {
+  position: absolute;
+  top: 0;
+  left: 31.25%;
+  height: 12.5%;
+  border-left: 2px solid var(--accent-strong);
+  pointer-events: none;
+}
+.resize-pad-span > span {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  translate: 0 -50%;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent-strong);
+  background: var(--surface);
+  padding: 0 2px;
+  border-radius: 3px;
+}
+.resize-point {
+  display: block;
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--accent-strong);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  left: 31.25%;
+  top: 20.833%;
+  translate: -50% -50%;
+  z-index: 2;
+}
+.resize-coord {
+  position: absolute;
+  left: calc(31.25% + 9px);
+  top: 20.833%;
+  translate: 0 -50%;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent-strong);
+  background: var(--note-bg);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 1px 4px;
+  white-space: nowrap;
+  z-index: 2;
+}
 @container (max-width: 450px) {
   .scene-tree > div:has(:nth-child(4)) span { font-size: 11px; padding: 6px 2px; }
   .scene-item { padding: 6px 8px; font-size: 12px; }
